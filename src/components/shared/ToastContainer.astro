@@ -6,7 +6,11 @@ interface Props {
   toastMessage?: string;
 }
 
-const urlType = Astro.url.searchParams.get("toast") as Props["toastType"];
+const allowedTypes = ["success", "error", "warning", "info"] as const;
+const rawType = Astro.url.searchParams.get("toast");
+const urlType = allowedTypes.includes(rawType as typeof allowedTypes[number])
+  ? (rawType as typeof allowedTypes[number])
+  : undefined;
 const urlMessage = Astro.url.searchParams.get("msg");
 
 const type = Astro.props.toastType || urlType;
