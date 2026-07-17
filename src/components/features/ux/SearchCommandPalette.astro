@@ -60,6 +60,10 @@ void serializedItems;
   // @ts-ignore Astro template expression — replaced at build time
   const items: import("@/lib/ux/search").SearchItem[] = {serializedItems};
 
+  function escapeHTML(str: string): string {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
   function fuzzyMatch(query: string, target: string): boolean {
     if (!query) return true;
     return target.toLowerCase().includes(query.toLowerCase());
@@ -116,13 +120,13 @@ void serializedItems;
       html += `<div class="text-base-content/40 px-2 py-1 text-xs font-bold uppercase">${typeLabels[type] || type}</div>`;
       for (const item of typeItems.slice(0, 5)) {
         html += `
-          <a href="${item.href}" class="hover:bg-base-200 flex items-center gap-3 rounded-lg px-3 py-2 transition-colors">
+          <a href="${escapeHTML(item.href)}" class="hover:bg-base-200 flex items-center gap-3 rounded-lg px-3 py-2 transition-colors">
             <div class="bg-base-200 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-              <span class="text-base-content/60 text-xs font-bold">${item.label.charAt(0).toUpperCase()}</span>
+              <span class="text-base-content/60 text-xs font-bold">${escapeHTML(item.label.charAt(0).toUpperCase())}</span>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-medium">${item.label}</div>
-              <div class="text-base-content/60 truncate text-xs">${item.subtitle}</div>
+              <div class="truncate text-sm font-medium">${escapeHTML(item.label)}</div>
+              <div class="text-base-content/60 truncate text-xs">${escapeHTML(item.subtitle)}</div>
             </div>
           </a>
         `;
@@ -137,8 +141,10 @@ void serializedItems;
     setTimeout(() => input?.focus(), 100);
   });
 
+  let debounceTimer: ReturnType<typeof setTimeout>;
   input?.addEventListener("input", () => {
-    renderResults(input?.value || "");
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => renderResults(input?.value || ""), 300);
   });
 
   document.addEventListener("keydown", (e) => {
