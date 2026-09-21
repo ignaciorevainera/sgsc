@@ -19,4 +19,8 @@ describe("Calendar components", () => {
       fs.existsSync("src/components/features/calendar/GraphLegend.astro")
     ).toBe(true);
   });
+
+  it("calendar.astro page exists", () => {
+    expect(fs.existsSync("src/pages/calendar.astro")).toBe(true);
+  });
 });
