@@ -1,0 +1,134 @@
+---
+import type { GraphWeek } from "@/lib/utils/calendarGraph";
+
+interface Props {
+  weeks: GraphWeek[];
+  year: number;
+  class?: string;
+}
+
+const { weeks, year, class: className = "" } = Astro.props;
+
+const DAY_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const MONTH_LABELS = [
+  "Ene",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dic",
+];
+
+const monthMap = new Map<number, string>();
+const monthsAssigned = new Set<number>();
+
+for (let w = 0; w < weeks.length; w++) {
+  const week = weeks[w];
+  for (const day of week.days) {
+    if (day.inYear) {
+      const monthIndex = Number(day.date.slice(5, 7)) - 1;
+      if (!monthsAssigned.has(monthIndex)) {
+        monthsAssigned.add(monthIndex);
+        monthMap.set(w, MONTH_LABELS[monthIndex]);
+        break;
+      }
+    }
+  }
+}
+
+const outcomeLabels: Record<string, string> = {
+  light: "Victoria Claro",
+  dark: "Victoria Oscuro",
+  draw: "Empate",
+};
+---
+
+<div class:list={["w-full overflow-x-auto pb-2", className]}>
+  <div class="inline-flex flex-col gap-1 min-w-fit">
+    <div class="flex gap-1">
+      <div class="w-8 shrink-0"></div>
+      <div class="flex gap-1">
+        {
+          weeks.map((_, idx) => (
+            <div class="w-3 text-[10px] leading-none overflow-visible whitespace-nowrap">
+              {monthMap.get(idx) && (
+                <span class="text-base-content/70 font-medium">
+                  {monthMap.get(idx)}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex gap-1">
+      <div class="flex flex-col gap-1 w-8 shrink-0 text-right pr-2">
+        {
+          DAY_LABELS.map((label) => (
+            <span class="h-3 text-[10px] leading-3 text-base-content/70 font-medium select-none">
+              {label}
+            </span>
+          ))
+        }
+      </div>
+
+      <div class="flex gap-1">
+        {
+          weeks.map((week) => (
+            <div class="flex flex-col gap-1">
+              {week.days.map((day) => {
+                if (!day.inYear) {
+                  return (
+                    <button
+                      type="button"
+                      disabled
+                      tabindex="-1"
+                      class="h-3 w-3 rounded-sm bg-transparent pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  );
+                }
+                if (!day.match) {
+                  return (
+                    <button
+                      type="button"
+                      disabled
+                      tabindex="-1"
+                      class="h-3 w-3 rounded-sm bg-base-300 cursor-default"
+                      data-date={day.date}
+                      title={`${day.date}: Sin partidos`}
+                      aria-label={`Sin partidos el ${day.date}`}
+                    />
+                  );
+                }
+                return (
+                  <button
+                    type="button"
+                    class:list={[
+                      "h-3 w-3 rounded-sm cursor-pointer transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary",
+                      day.match.result === "light" && "bg-slate-300 dark:bg-slate-400",
+                      day.match.result === "dark" && "bg-slate-700 dark:bg-slate-600",
+                      day.match.result === "draw" && "bg-yellow-400 dark:bg-yellow-500",
+                    ]}
+                    data-date={day.date}
+                    data-has-match="true"
+                    data-match-id={day.match.id}
+                    title={`${day.date}: ${outcomeLabels[day.match.result]} (${day.match.fieldName})`}
+                    aria-label={`Partido del ${day.date}: ${outcomeLabels[day.match.result]} en ${day.match.fieldName}`}
+                  />
+                );
+              })}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
