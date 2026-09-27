@@ -1,9 +1,7 @@
 ---
 // src/pages/players/index.astro
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
-);
+import { applyEdgeCache } from "@/lib/utils/cache";
+applyEdgeCache(Astro);
 
 import { createAstroSupabase } from "@/lib/supabase";
 import { getFilters, clearFilters } from "@/lib/ux/filters";
