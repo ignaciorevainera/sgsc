@@ -1,3 +1,19 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database.types";
+import { toOutcome } from "@/lib/stats/types";
+import { computeStreaks } from "@/lib/stats/streaks";
+import { rollingWinRate } from "@/lib/stats/form";
+import { computeColorStats } from "@/lib/utils/colorStats";
+import { getYearFromDate, getCurrentYear } from "@/lib/utils/dateUtils";
+import {
+  computeBestDuoPartner,
+  computeBestDuoWins,
+  computeComebackStreak,
+  computeBestFieldWins,
+  computeNemesisWins,
+  computeIronMan,
+  computeSocialButterfly,
+} from "./metrics";
 import type { TierKey } from "./types";
 import { tierIndex, TIER_STYLES } from "./types";
 
@@ -203,6 +219,8 @@ export interface PlayerBadges {
   locked: LockedBadge[];
 }
 
+export type PlayerBadgeResult = PlayerBadges;
+
 export interface LockedBadge {
   id: string;
   name: string;
@@ -327,4 +345,88 @@ export function computePlayerBadges(metrics: BadgeMetrics): PlayerBadges {
   }));
 
   return { earned, progress, locked };
+}
+
+export async function fetchPlayerBadgeData(
+  supabase: SupabaseClient<Database>,
+  playerId: string
+): Promise<{ badges: PlayerBadgeResult; nickname: string } | null> {
+  const [
+    { data: p },
+    { data: stats },
+    { data: yearly },
+    { data: ownRows },
+  ] = await Promise.all([
+    supabase.from("players").select("nickname").eq("id", playerId).maybeSingle(),
+    supabase.from("view_player_stats_all_time").select("matches_played, wins, points").eq("player_id", playerId).maybeSingle(),
+    supabase.from("view_player_stats_yearly").select("year, matches_played").eq("player_id", playerId),
+    supabase.from("match_players").select("match_id, team, match:matches!inner (date, result, field_id)").eq("player_id", playerId),
+  ]);
+
+  if (!p) return null;
+
+  const own = (ownRows ?? []).map((r: any) => {
+    const m = Array.isArray(r.match) ? r.match[0] : r.match;
+    return {
+      match_id: r.match_id,
+      date: m?.date ?? "",
+      team: r.team,
+      result: m?.result ?? "",
+      field_id: m?.field_id ?? null,
+    };
+  });
+
+  const outcomes = [...own]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => toOutcome(r.team, r.result));
+
+  const { longestWin } = computeStreaks(outcomes);
+  const clutchWinRate = rollingWinRate(outcomes, 5) ?? 0;
+  const color = computeColorStats(own.map((r) => ({ team: r.team, match: { result: r.result } })));
+
+  const seasonYears = [...new Set((yearly ?? []).map((y: any) => y.year))];
+  const currentYear = seasonYears.length > 0 ? Math.max(...seasonYears) : getCurrentYear();
+  const ownCurrentYear = own.filter((r) => getYearFromDate(r.date) === currentYear);
+
+  const ownMatchIds = own.map((r) => r.match_id);
+  const [{ count: activeCount }, { data: coRows }, { count: seasonTotal }] = await Promise.all([
+    supabase.from("players").select("id", { count: "exact", head: true }).eq("is_guest", false),
+    ownMatchIds.length > 0
+      ? supabase.from("match_players").select("match_id, player_id, team").neq("player_id", playerId).in("match_id", ownMatchIds)
+      : Promise.resolve({ data: [] as { match_id: string; player_id: string; team: string }[], count: null } as any),
+    supabase.from("matches").select("id", { count: "exact", head: true }).gte("date", `${currentYear}-01-01`).lte("date", `${currentYear}-12-31`),
+  ]);
+
+  const coMapped = (coRows ?? []).map((c: { match_id: string; player_id: string; team: string }) => ({
+    match_id: c.match_id,
+    player_id: c.player_id,
+    team: c.team,
+  }));
+
+  const duoPartnerId = computeBestDuoPartner(playerId, own, coMapped);
+  const { data: duoPartnerRow } = duoPartnerId
+    ? await supabase.from("players").select("nickname").eq("id", duoPartnerId).maybeSingle()
+    : { data: null };
+
+  const badges = computePlayerBadges({
+    matchesPlayed: stats?.matches_played ?? 0,
+    wins: stats?.wins ?? 0,
+    points: stats?.points ?? 0,
+    longestWinStreak: longestWin,
+    bestDuoWins: computeBestDuoWins(playerId, own, coMapped),
+    bestDuoPartner: duoPartnerRow?.nickname ?? null,
+    comebackStreak: computeComebackStreak(own),
+    bestFieldWins: computeBestFieldWins(own),
+    nemesisWins: computeNemesisWins(playerId, own, coMapped),
+    clutchWinRate,
+    ironMan: computeIronMan(ownCurrentYear, seasonTotal ?? 0),
+    underdog: outcomes.length >= 2 && outcomes[0] === "L" && outcomes[outcomes.length - 1] === "W",
+    socialButterfly: computeSocialButterfly(coMapped, activeCount ?? 0),
+    totalClubSeasons: seasonYears.length || 1,
+    playedSeasons: (yearly ?? []).filter((y: any) => y.matches_played >= 3).length || 1,
+    lightWins: color.light.wins,
+    darkWins: color.dark.wins,
+  });
+
+  return { badges, nickname: p.nickname };
 }
