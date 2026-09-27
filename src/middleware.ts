@@ -9,6 +9,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
   const supabase = createAstroSupabase(context);
 
+  context.locals.supabase = supabase;
+
   const {
     data: { session },
   } = await supabase.auth.getSession();
