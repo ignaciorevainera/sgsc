@@ -2,10 +2,13 @@
 import { applyEdgeCache } from "@/lib/utils/cache";
 applyEdgeCache(Astro);
 
-import { createAstroSupabase } from "@/lib/supabase";
 import { getYearFromDate } from "@/lib/utils/dateUtils";
 import { getFilters, clearFilters } from "@/lib/ux/filters";
 import type { MatchFilters } from "@/lib/ux/types";
+import {
+  applyMatchFiltersToQuery,
+  calculatePaginationRange,
+} from "@/lib/utils/matchesQuery";
 import Alert from "@/components/shared/Alert.astro";
 import EmptyState from "@/components/features/ux/EmptyState.astro";
 import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
@@ -15,7 +18,7 @@ import Main from "@/layouts/Main.astro";
 import MatchCard from "@components/MatchCard.astro";
 import Title from "@/components/shared/Title.astro";
 
-const supabase = createAstroSupabase(Astro);
+const { supabase } = Astro.locals;
 
 const MATCHES_PER_PAGE = 20;
 
@@ -23,8 +26,63 @@ const filters = getFilters<MatchFilters>(Astro.url, {
   defaults: { year: "", from: "", to: "", field_id: "", video: "", result: "", page: 1 },
 });
 
-const [{ data: matches, error }, { data: fieldsList }] = await Promise.all([
-  supabase
+const hasActiveFilters =
+  filters.year !== "" || filters.from !== "" || filters.to !== "" || filters.field_id !== "" || filters.video !== "" || filters.result !== "";
+
+const [{ data: fieldsList }, { data: allDatesData }] = await Promise.all([
+  supabase.from("fields").select("id, name, city").order("name"),
+  supabase.from("matches").select("date").order("date", { ascending: false }),
+]);
+
+const yearOf = (m: { date: string }): string | null => {
+  const y = getYearFromDate(m.date);
+  return y === null ? null : String(y);
+};
+
+const allYears = [...new Set((allDatesData || []).map(yearOf).filter((y): y is string => y !== null))].sort(
+  (a, b) => Number(b) - Number(a),
+);
+
+let paginatedMatches: any[] = [];
+let totalMatches = 0;
+let totalPages = 1;
+let currentPage = filters.page;
+let matchesByYear: Record<string, any[]> = {};
+let years: string[] = [];
+let queryError: any = null;
+
+if (hasActiveFilters) {
+  let query = supabase
+    .from("matches")
+    .select(
+      `
+      id,
+      date,
+      result,
+      video_url,
+      field_id,
+      fields (name),
+      match_players (
+        team,
+        players (nickname)
+      )
+    `,
+      { count: "exact" }
+    )
+    .order("date", { ascending: false });
+
+  query = applyMatchFiltersToQuery(query, filters);
+  const range = calculatePaginationRange(filters.page, MATCHES_PER_PAGE);
+  query = query.range(range.from, range.to);
+
+  const { data, count, error } = await query;
+  queryError = error;
+  paginatedMatches = data || [];
+  totalMatches = count ?? 0;
+  totalPages = Math.max(1, Math.ceil(totalMatches / MATCHES_PER_PAGE));
+  currentPage = Math.min(filters.page, totalPages);
+} else {
+  const { data: allMatches, error } = await supabase
     .from("matches")
     .select(
       `
@@ -40,61 +98,11 @@ const [{ data: matches, error }, { data: fieldsList }] = await Promise.all([
       )
     `
     )
-    .order("date", { ascending: false }),
-  supabase
-    .from("fields")
-    .select("id, name, city")
-    .order("name"),
-]);
+    .order("date", { ascending: false });
 
-let filtered = matches || [];
-
-// Años existentes (siempre sobre el total, para las opciones del selector)
-const yearOf = (m: { date: string }): string | null => {
-  const y = getYearFromDate(m.date);
-  return y === null ? null : String(y);
-};
-
-const allYears = [...new Set(filtered.map(yearOf).filter((y): y is string => y !== null))].sort(
-  (a, b) => Number(b) - Number(a),
-);
-
-if (filters.year) {
-  filtered = filtered.filter((m) => yearOf(m) === filters.year);
-}
-if (filters.from) {
-  filtered = filtered.filter((m) => m.date >= filters.from);
-}
-if (filters.to) {
-  filtered = filtered.filter((m) => m.date <= filters.to);
-}
-if (filters.field_id) {
-  filtered = filtered.filter((m) => m.field_id === filters.field_id);
-}
-if (filters.video === "with") {
-  filtered = filtered.filter((m) => Boolean(m.video_url && m.video_url.trim() !== ""));
-} else if (filters.video === "without") {
-  filtered = filtered.filter((m) => !m.video_url || m.video_url.trim() === "");
-}
-if (filters.result) {
-  filtered = filtered.filter((m) => m.result === filters.result);
-}
-
-const totalPages = Math.max(1, Math.ceil(filtered.length / MATCHES_PER_PAGE));
-const currentPage = Math.min(filters.page, totalPages);
-const startIdx = (currentPage - 1) * MATCHES_PER_PAGE;
-const paginatedMatches = filtered.slice(startIdx, startIdx + MATCHES_PER_PAGE);
-
-const hasError = !!error;
-const hasMatches = !hasError && paginatedMatches.length > 0;
-
-const hasActiveFilters =
-  filters.year !== "" || filters.from !== "" || filters.to !== "" || filters.field_id !== "" || filters.video !== "" || filters.result !== "";
-
-let matchesByYear: Record<string, typeof filtered> = {};
-let years: string[] = [];
-
-if (!hasActiveFilters) {
+  queryError = error;
+  const filtered = allMatches || [];
+  totalMatches = filtered.length;
   matchesByYear = filtered.reduce((acc: Record<string, typeof filtered>, match) => {
     const year = getYearFromDate(match.date);
     if (!year) return acc;
@@ -104,6 +112,9 @@ if (!hasActiveFilters) {
   }, {});
   years = Object.keys(matchesByYear).sort((a, b) => Number(b) - Number(a));
 }
+
+const hasError = !!queryError;
+const hasMatches = !hasError && (hasActiveFilters ? paginatedMatches.length > 0 : totalMatches > 0);
 
 const clearFilterUrl = clearFilters(Astro.url, ["year", "from", "to", "field_id", "video", "result", "page"]);
 const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
@@ -232,7 +243,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
   {
     hasMatches && (
       <p class="text-base-content/60 mb-4 text-sm font-bold uppercase" role="status">
-        {`${filtered.length} ${filtered.length === 1 ? "partido" : "partidos"} en total${hasActiveFilters ? " encontrados" : ""}`}
+        {`${totalMatches} ${totalMatches === 1 ? "partido" : "partidos"} en total${hasActiveFilters ? " encontrados" : ""}`}
       </p>
     )
   }
