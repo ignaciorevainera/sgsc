@@ -271,6 +271,19 @@ export type Database = {
         }
         Relationships: []
       }
+      view_top_duos: {
+        Row: {
+          duo_nickname: string | null
+          matches_played: number | null
+          player1_id: string | null
+          player1_nickname: string | null
+          player2_id: string | null
+          player2_nickname: string | null
+          win_rate: number | null
+          wins: number | null
+        }
+        Relationships: []
+      }
       view_totals_global: {
         Row: {
           total_matches: number | null

@@ -84,108 +84,33 @@ const topUndefeated = getTop5(
 const currentYear = getCurrentYear();
 const lastSeason = currentYear - 1;
 
-// 1. Buscamos los datos de la temporada pasada + partidos para duplas en paralelo
-const [{ data: championsData }, { data: allMatchPlayers }] = await Promise.all([
+const [{ data: championsData }, { data: topDuosRaw }] = await Promise.all([
   supabase
     .from("view_player_stats_yearly")
     .select("player_id, nickname, points, win_rate")
     .eq("year", lastSeason)
-    .eq("is_guest", false) // Solo socios pueden ser campeones
+    .eq("is_guest", false)
     .order("points", { ascending: false })
     .order("win_rate", { ascending: false }),
-  supabase.from("match_players").select(`
-    match_id,
-    player_id,
-    team,
-    player:players(nickname, is_guest),
-    match:matches(result)
-  `),
+  supabase
+    .from("view_top_duos")
+    .select("player1_id, player1_nickname, player2_id, player2_nickname, duo_nickname, matches_played, wins, win_rate")
+    .limit(5),
 ]);
 
-// 2. Manejamos posibles empates en el primer puesto
 const topPointsChampions = championsData?.[0]?.points;
 const champions =
   championsData?.filter((p) => p.points === topPointsChampions) || [];
 
-const teamsByMatch = new Map();
-const duoStats = new Map();
+const topDuosData = (topDuosRaw || []).map((d) => ({
+  nickname: d.duo_nickname || `${d.player1_nickname} & ${d.player2_nickname}`,
+  win_rate: Number(d.win_rate ?? 0),
+  matches_played: Number(d.matches_played ?? 0),
+  is_duo: true,
+  player1: { id: d.player1_id || "", nickname: d.player1_nickname || "Desconocido" },
+  player2: { id: d.player2_id || "", nickname: d.player2_nickname || "Desconocido" },
+}));
 
-// 1. Agrupamos por partido y por equipo
-allMatchPlayers?.forEach((entry) => {
-  // Verificación de arrays por si Supabase devuelve listas
-  // @ts-ignore
-  const player = Array.isArray(entry.player) ? entry.player[0] : entry.player;
-  // @ts-ignore
-  const match = Array.isArray(entry.match) ? entry.match[0] : entry.match;
-
-  if (player?.is_guest) return;
-
-  const key = `${entry.match_id}-${entry.team}`;
-  if (!teamsByMatch.has(key)) {
-    teamsByMatch.set(key, {
-      players: [],
-      // Normalizamos texto para evitar errores de mayúsculas/espacios
-      result: match?.result ? match.result.toLowerCase().trim() : "",
-      team: entry.team ? entry.team.toLowerCase().trim() : "",
-    });
-  }
-
-  teamsByMatch.get(key).players.push({
-    id: entry.player_id,
-    nickname: player?.nickname || "Desconocido",
-  });
-});
-
-// 2. Calculamos estadísticas de cada par
-teamsByMatch.forEach((val) => {
-  if (val.players.length >= 2) {
-    // Recorremos todas las combinaciones posibles de compañeros
-    for (let i = 0; i < val.players.length; i++) {
-      for (let j = i + 1; j < val.players.length; j++) {
-        const p1 = val.players[i];
-        const p2 = val.players[j];
-
-        // Llave única ordenada por ID (para que A-B sea igual a B-A)
-        const pairKey = [p1.id, p2.id].sort().join("-");
-
-        if (!duoStats.has(pairKey)) {
-          duoStats.set(pairKey, {
-            names: `${p1.nickname} & ${p2.nickname}`,
-            matches: 0,
-            wins: 0,
-            player1: p1, // Guardamos referencia para los avatares
-            player2: p2,
-          });
-        }
-
-        const stats = duoStats.get(pairKey);
-        stats.matches++;
-
-        // Sumamos victoria SOLO si ganaron y no fue empate
-        if (val.result === val.team && val.result !== "draw") {
-          stats.wins++;
-        }
-      }
-    }
-  }
-});
-
-// 3. Generar terna final con porcentaje real
-const topDuosData = [...duoStats.values()]
-  .filter((d) => d.matches >= 3)
-  .map((d) => ({
-    nickname: d.names,
-    // Usamos win_rate como llave numérica para el sort
-    win_rate: Math.round((d.wins / d.matches) * 100),
-    matches_played: d.matches,
-    is_duo: true,
-    player1: d.player1,
-    player2: d.player2,
-  }))
-  .sort(
-    (a, b) => b.win_rate - a.win_rate || b.matches_played - a.matches_played,
-  )
-  .slice(0, 5);
 
 // Configuración de Categorías con colores DaisyUI estándar
 const categories = [
