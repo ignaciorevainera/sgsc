@@ -24,7 +24,7 @@ const groups = [
       Todas
     </button>
     {groups.map((g) => (
-      <label class="btn btn-sm md:btn-md has-checked:btn-primary cursor-pointer rounded-xl">
+      <label class="btn btn-sm md:btn-md has-checked:btn-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 cursor-pointer rounded-xl">
         <input type="checkbox" class="sr-only" name="badge-group" value={g.id} aria-label={g.label} />
         {g.label}
       </label>
