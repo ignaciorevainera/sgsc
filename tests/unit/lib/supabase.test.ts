@@ -61,4 +61,23 @@ describe("supabase lib", () => {
     ]);
     expect(setMock).toHaveBeenCalledWith("sb-a", "v1", { path: "/" });
   });
+
+  it("throws descriptive error when SUPABASE_URL is missing", async () => {
+    vi.stubEnv("SUPABASE_URL", "");
+    vi.stubEnv("SUPABASE_KEY", "anon-key");
+
+    await expect(import("../../../src/lib/supabase")).rejects.toThrow(
+      "[Config Error] SUPABASE_URL y SUPABASE_KEY son requeridas."
+    );
+  });
+
+  it("throws descriptive error when SUPABASE_KEY is missing", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_KEY", "");
+
+    await expect(import("../../../src/lib/supabase")).rejects.toThrow(
+      "[Config Error] SUPABASE_URL y SUPABASE_KEY son requeridas."
+    );
+  });
 });
+

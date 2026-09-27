@@ -5,6 +5,10 @@ import type { Database } from "../types/database.types";
 const supabaseUrl = import.meta.env.SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.SUPABASE_KEY;
 
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error("[Config Error] SUPABASE_URL y SUPABASE_KEY son requeridas.");
+}
+
 // Esta función crea el cliente dependiendo de si estamos en el servidor o el navegador
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
 
