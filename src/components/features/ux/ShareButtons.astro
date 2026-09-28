@@ -39,7 +39,6 @@ const { targetSelector, filename } = Astro.props;
 </div>
 
 <script>
-  import { toBlob } from "html-to-image";
   import {
     copyImageToClipboard,
     writeImageToClipboardWithPromise,
@@ -98,6 +97,7 @@ const { targetSelector, filename } = Astro.props;
         // La sombra se recorta mal en el borde de la captura: se aplana solo durante el render
         target.classList.add("share-capture-flat");
         try {
+          const { toBlob } = await import("html-to-image");
           const raw = await toBlob(target, {
             pixelRatio: 2,
             backgroundColor: bg,
