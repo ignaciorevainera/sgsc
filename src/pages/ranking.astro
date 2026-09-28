@@ -308,6 +308,8 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
 </Main>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   const s = document.getElementById("season") as HTMLSelectElement;
   const o = document.getElementById("sort") as HTMLSelectElement;
   const m = document.getElementById("mode-toggle") as HTMLInputElement;
@@ -322,7 +324,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
     const mv = parseInt(mm?.value ?? "", 10);
     if (!isNaN(mv) && mv > 1) url.searchParams.set("min_matches", String(mv));
     else url.searchParams.delete("min_matches");
-    window.location.href = url.toString();
+    navigate(url.pathname + url.search);
   };
 
   s?.addEventListener("change", update);

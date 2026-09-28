@@ -140,6 +140,8 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
 </Main>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   const s = document.getElementById("search") as HTMLInputElement | null;
   const o = document.getElementById("sort") as HTMLSelectElement | null;
 
@@ -149,7 +151,7 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
     else url.searchParams.delete("search");
     if (o && o.value && o.value !== "name") url.searchParams.set("sort", o.value);
     else url.searchParams.delete("sort");
-    window.location.href = url.toString();
+    navigate(url.pathname + url.search);
   };
 
   let debounceTimer: ReturnType<typeof setTimeout>;

@@ -174,6 +174,8 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
 </Main>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   const city = document.getElementById("city") as HTMLSelectElement | null;
   const sort = document.getElementById("sort-fields") as HTMLSelectElement | null;
 
@@ -183,7 +185,7 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
     else url.searchParams.delete("city");
     if (sort && sort.value && sort.value !== "matches") url.searchParams.set("sort", sort.value);
     else url.searchParams.delete("sort");
-    window.location.href = url.toString();
+    navigate(url.pathname + url.search);
   };
 
   city?.addEventListener("change", update);

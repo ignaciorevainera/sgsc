@@ -273,7 +273,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         <div class="mb-8 flex items-center gap-4">
           <div class="bg-base-300 h-px flex-1" />
           <div class="bg-primary flex items-center gap-3 rounded-full px-5 py-2 shadow-lg">
-            <span class="text-primary-content text-2xl font-black tracking-wider">{year}</span>
+            <h2 class="text-primary-content text-2xl font-black tracking-wider">{year}</h2>
             <div class="bg-primary-content/20 h-6 w-px" />
             <span class="text-primary-content/90 text-sm font-medium">
               {matchesByYear[year].length} {matchesByYear[year].length === 1 ? "Partido" : "Partidos"}
@@ -292,6 +292,8 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
 </Main>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   const year = document.getElementById("year") as HTMLSelectElement | null;
   const from = document.getElementById("from") as HTMLInputElement | null;
   const to = document.getElementById("to") as HTMLInputElement | null;
@@ -314,7 +316,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
     if (result && result.value) url.searchParams.set("result", result.value);
     else url.searchParams.delete("result");
     url.searchParams.delete("page");
-    window.location.href = url.toString();
+    navigate(url.pathname + url.search);
   };
 
   year?.addEventListener("change", update);
