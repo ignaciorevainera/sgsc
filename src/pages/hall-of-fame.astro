@@ -323,17 +323,17 @@ const categories = [
                   />
                 </div>
 
-                <div class="mb-4 animate-bounce text-3xl sm:text-4xl">👑</div>
+                <div class="mb-4 animate-bounce motion-reduce:animate-none text-3xl sm:text-4xl">👑</div>
 
-                <a href={`/players/${leader.player_id}`}>
+                <h2 class="text-base-content mt-4 max-w-full text-xl font-black tracking-tight sm:text-2xl">{cat.title}</h2>
+
+                <a href={`/players/${leader.player_id}`} class="mt-4">
                   <Avatar
                     initial={(leader.nickname || "L").charAt(0).toUpperCase()}
                     ring={true}
                   />
 
-                  <h2 class="text-base-content mt-4 max-w-full truncate text-xl font-black tracking-tight sm:text-2xl">
-                    {leader.nickname}
-                  </h2>
+                  <h3 class="text-base-content/80 text-lg font-bold">{leader.nickname}</h3>
                 </a>
 
                 <div
@@ -399,11 +399,13 @@ const categories = [
               />
             </div>
 
-            <div class="mb-4 animate-bounce text-3xl sm:text-4xl">🤝</div>
+            <div class="mb-4 animate-bounce motion-reduce:animate-none text-3xl sm:text-4xl">🤝</div>
 
             {topDuosData.length > 0 ? (
               <>
-                <div class="flex -space-x-3">
+                <h2 class="text-base-content mt-4 max-w-full text-xl font-black tracking-tight sm:text-2xl">Mejor Dupla</h2>
+
+                <div class="mt-4 flex -space-x-3">
                   <a href={`/players/${topDuosData[0].player1.id}`}>
                     <Avatar
                       initial={topDuosData[0].player1.nickname
@@ -422,9 +424,7 @@ const categories = [
                   </a>
                 </div>
 
-                <h2 class="text-base-content mt-4 max-w-full text-xl font-black tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
-                  {topDuosData[0].nickname}
-                </h2>
+                <h3 class="text-base-content/80 text-lg font-bold">{topDuosData[0].nickname}</h3>
 
                 <div class="badge badge-lg text-base-100 bg-success mt-3 rounded-xl border-none font-bold">
                   {topDuosData[0].win_rate}% Efectividad

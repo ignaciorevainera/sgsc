@@ -12,15 +12,6 @@
   --font-sans: "Sora Variable", sans-serif;
 }
 
-/* Oculta la barra de desplazamiento vertical sin perder el scroll */
-html {
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
-}
-
 [role="button"] {
   cursor: pointer;
 }
