@@ -31,9 +31,28 @@ const values = data.map((d) => d.points);
 </div>
 
 <script>
-  import { Chart } from "chart.js/auto";
+  import {
+    Chart,
+    LineController,
+    LineElement,
+    PointElement,
+    LinearScale,
+    CategoryScale,
+    Tooltip,
+    Filler,
+  } from "chart.js";
   import type { ChartConfiguration } from "chart.js";
   import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
+
+  Chart.register(
+    LineController,
+    LineElement,
+    PointElement,
+    LinearScale,
+    CategoryScale,
+    Tooltip,
+    Filler,
+  );
 
   Chart.defaults.font.family = CHART_FONT;
 
