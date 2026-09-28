@@ -7,7 +7,10 @@ const { class: className = "" } = Astro.props;
 ---
 
 <div
-  class={`bg-base-100 border-base-200 overflow-x-auto rounded-xl border shadow-md ${className}`}
+  class={`bg-base-100 border-base-200 overflow-x-auto rounded-xl border shadow-md focus:outline-none focus:ring-2 focus:ring-primary ${className}`}
+  tabindex="0"
+  role="region"
+  aria-label="Tabla de datos con desplazamiento horizontal"
 >
   <slot />
 </div>

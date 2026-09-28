@@ -162,7 +162,10 @@ const getPodiumClass = (index: number) => {
                   {player.form_array &&
                     player.form_array.map((res: any) => (
                       <div
+                        role="img"
                         class={`h-2 w-2 rounded-full lg:h-2.5 lg:w-2.5 ${getFormColor(res)}`}
+                        title={res === "W" ? "Victoria" : res === "L" ? "Derrota" : "Empate"}
+                        aria-label={res === "W" ? "Victoria" : res === "L" ? "Derrota" : "Empate"}
                       />
                     ))}
                 </div>

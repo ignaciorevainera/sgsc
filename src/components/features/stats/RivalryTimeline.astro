@@ -18,7 +18,13 @@ const dotClass: Record<string, string> = {
   ) : (
     <div class="flex flex-wrap items-center justify-center gap-2" aria-label="Línea de tiempo de enfrentamientos">
       {outcomes.map((o) => (
-        <span class:list={["h-4 w-4 rounded-full", dotClass[o] ?? "bg-base-300"]} />
+        <span
+          class:list={["h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-black text-base-100", dotClass[o] ?? "bg-base-300"]}
+          title={o === "A" ? "Victoria Jugador A" : o === "B" ? "Victoria Jugador B" : "Empate"}
+          aria-label={o === "A" ? "Victoria Jugador A" : o === "B" ? "Victoria Jugador B" : "Empate"}
+        >
+          {o}
+        </span>
       ))}
     </div>
   )
