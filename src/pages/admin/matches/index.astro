@@ -1,13 +1,13 @@
 ---
-import { createAstroSupabase } from "@/lib/supabase";
 import { formatDate } from "@/lib/utils/dateUtils";
 import { Icon } from "astro-icon/components";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
 
-const supabase = createAstroSupabase(Astro);
+const { supabase } = Astro.locals;
 
-const { data: matches } = await supabase
+const { data: matches, error } = await supabase
   .from("matches")
   .select(
     `
@@ -23,6 +23,12 @@ const { data: matches } = await supabase
 
 <Main title="Administrar Partidos" contentWidth="admin">
   <Title title="Historial de Partidos" subtitle="Panel de Administración" />
+
+  {
+    error ? (
+      <ErrorRetry message="No se pudo cargar la lista de partidos." />
+    ) : (
+      <>
 
   {/* Header con contador y botón */}
   <div
@@ -112,7 +118,7 @@ const { data: matches } = await supabase
                   <Icon
                     name="material-symbols:dark-mode"
                     size={20}
-                    class="text-slate-700"
+                    class="text-base-content/80"
                   />
                 </span>
               )}
@@ -166,4 +172,7 @@ const { data: matches } = await supabase
       }
     </div>
   </div>
+      </>
+    )
+  }
 </Main>

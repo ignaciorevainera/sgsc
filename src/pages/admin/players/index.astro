@@ -1,12 +1,12 @@
 ---
-import { createAstroSupabase } from "@/lib/supabase";
 import { Icon } from "astro-icon/components";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
 
-const supabase = createAstroSupabase(Astro);
+const { supabase } = Astro.locals;
 
-const { data: players } = await supabase
+const { data: players, error } = await supabase
   .from("players")
   .select(
     "id, nickname, first_name, last_name, preferred_foot, is_active, is_guest",
@@ -17,6 +17,12 @@ const { data: players } = await supabase
 
 <Main title="Gestión de Jugadores" contentWidth="admin">
   <Title title="Plantel" subtitle="Panel de Administración" />
+
+  {
+    error ? (
+      <ErrorRetry message="No se pudo cargar la lista de jugadores." />
+    ) : (
+      <>
 
   {/* Header con contador y botón */}
   <div
@@ -76,7 +82,7 @@ const { data: players } = await supabase
                 <span class="tooltip" data-tip="Diestro">
                   <Icon
                     name="material-symbols:footprint"
-                    class="text-blue-500"
+                    class="text-info"
                     size={20}
                   />
                 </span>
@@ -85,7 +91,7 @@ const { data: players } = await supabase
                 <span class="tooltip" data-tip="Zurdo">
                   <Icon
                     name="material-symbols:footprint"
-                    class="scale-x-[-1] transform text-green-500"
+                    class="scale-x-[-1] transform text-success"
                     size={20}
                   />
                 </span>
@@ -94,7 +100,7 @@ const { data: players } = await supabase
                 <span class="tooltip" data-tip="Ambidiestro">
                   <Icon
                     name="material-symbols:steps"
-                    class="text-purple-500"
+                    class="text-secondary"
                     size={20}
                   />
                 </span>
@@ -129,7 +135,8 @@ const { data: players } = await supabase
             <div class="flex justify-center">
               <a
                 href={`/admin/players/edit/${player.id}`}
-                class="text-info hover:text-info-content transition-colors"
+                class="text-info hover:text-info-content transition-colors flex items-center justify-center min-h-11 min-w-11"
+                aria-label={`Editar jugador ${player.nickname}`}
                 title="Editar jugador"
               >
                 <Icon name="material-symbols:edit" size={20} />
@@ -154,4 +161,7 @@ const { data: players } = await supabase
       }
     </div>
   </div>
+      </>
+    )
+  }
 </Main>
