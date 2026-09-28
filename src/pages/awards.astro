@@ -10,11 +10,13 @@ import AwardBanner from "@/components/features/gamification/AwardBanner.astro";
 import NarrativeCard from "@/components/features/gamification/NarrativeCard.astro";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 
 const supabase = createAstroSupabase(Astro);
 const year = getCurrentYear();
 
-const [{ data: yearly }, { data: allTime }] = await Promise.all([
+const [{ data: yearly, error: yearlyError }, { data: allTime, error: allTimeError }] = await Promise.all([
   supabase
     .from("view_player_stats_yearly")
     .select("player_id, nickname, points, win_rate, matches_played")
@@ -25,6 +27,8 @@ const [{ data: yearly }, { data: allTime }] = await Promise.all([
     .select("nickname, matches_played")
     .eq("is_guest", false),
 ]);
+
+const hasError = !!yearlyError || !!allTimeError;
 
 const candidates: AwardCandidate[] = (yearly ?? []).map((p) => ({
   playerId: p.player_id ?? "",
@@ -54,9 +58,23 @@ const veteran = detectVeteran(
 
 <Main title="Premios | SGSC">
   <Title title="Premios" subtitle="Reconocimientos de la temporada" />
-  <AwardBanner winners={potm} period="month" />
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    {titleRace && <NarrativeCard narrative={titleRace} />}
-    {veteran && <NarrativeCard narrative={veteran} />}
-  </div>
+  {
+    hasError ? (
+      <ErrorRetry message="No se pudieron cargar los reconocimientos de la temporada." />
+    ) : candidates.length === 0 ? (
+      <EmptyState
+        icon="material-symbols:trophy"
+        title="Sin premios disponibles"
+        description="Aún no hay suficientes partidos disputados en la temporada para calcular los reconocimientos."
+      />
+    ) : (
+      <>
+        <AwardBanner winners={potm} period="month" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {titleRace && <NarrativeCard narrative={titleRace} />}
+          {veteran && <NarrativeCard narrative={veteran} />}
+        </div>
+      </>
+    )
+  }
 </Main>

@@ -50,6 +50,12 @@ const clubPlayers = totalPlayers - guestPlayers;
   />
 
   <div id="squad-builder" class="relative w-full max-w-full space-y-4 overflow-hidden sm:space-y-6">
+    <div
+      id="validation-banner"
+      role="alert"
+      aria-live="polite"
+      class="alert alert-warning hidden rounded-xl text-sm font-bold shadow-md"
+    ></div>
     {/* Header Sticky con Controles */}
     <Card
       class="bg-base-100/95 sticky top-22 z-30 backdrop-blur-md"
@@ -79,7 +85,7 @@ const clubPlayers = totalPlayers - guestPlayers;
         >
           <button
             id="guest-minus"
-            class="btn btn-ghost btn-xs btn-square hover:bg-base-300 rounded-lg transition-colors"
+            class="btn btn-ghost btn-xs btn-square hover:bg-base-300 min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors"
             aria-label="Quitar invitado"
           >
             <Icon name="material-symbols:remove" size={16} />
@@ -92,7 +98,7 @@ const clubPlayers = totalPlayers - guestPlayers;
           </div>
           <button
             id="guest-plus"
-            class="btn btn-ghost btn-xs btn-square hover:bg-base-300 rounded-lg transition-colors"
+            class="btn btn-ghost btn-xs btn-square hover:bg-base-300 min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors"
             aria-label="Agregar invitado"
           >
             <Icon name="material-symbols:add" size={16} />
@@ -107,7 +113,7 @@ const clubPlayers = totalPlayers - guestPlayers;
         {/* Botón Reset */}
         <button
           id="reset-btn"
-          class="btn btn-error btn-xs btn-disabled sm:btn-sm gap-1 rounded-xl transition-all duration-200"
+          class="btn btn-error btn-xs btn-disabled sm:btn-sm min-h-11 gap-1 rounded-xl transition-all duration-200"
           aria-label="Limpiar selección"
         >
           <Icon name="material-symbols:refresh" size={16} />
@@ -320,6 +326,31 @@ const clubPlayers = totalPlayers - guestPlayers;
     }
   }
 
+  let validationTimer;
+
+  function showValidationMessage(message) {
+    if (validationTimer) {
+      clearTimeout(validationTimer);
+    }
+    const banner = document.getElementById("validation-banner");
+    if (banner) {
+      banner.textContent = message;
+      banner.classList.remove("hidden");
+    }
+    let toast = document.getElementById("builder-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "builder-toast";
+      toast.className = "toast toast-bottom toast-center fixed z-50 mb-16 pointer-events-none";
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = `<div role="alert" class="alert alert-warning pointer-events-auto rounded-xl shadow-lg text-xs font-bold sm:text-sm"><span>${message}</span></div>`;
+    validationTimer = setTimeout(() => {
+      if (banner) banner.classList.add("hidden");
+      if (toast) toast.innerHTML = "";
+    }, 4000);
+  }
+
   // Generar Equipos
   if (generateBtn) {
     generateBtn.addEventListener("click", () => {
@@ -327,7 +358,7 @@ const clubPlayers = totalPlayers - guestPlayers;
       const minPlayers = parseInt(actionBar?.dataset.minPlayers || "10");
 
       if (total < minPlayers) {
-        alert(`¡Se necesitan al menos ${minPlayers} jugadores!`);
+        showValidationMessage(`¡Se necesitan al menos ${minPlayers} jugadores!`);
         return;
       }
 
