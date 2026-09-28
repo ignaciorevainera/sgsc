@@ -79,7 +79,7 @@ const {
               )}
             </div>
 
-            <div class="flex justify-center">
+            <label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer">
               <input
                 type="radio"
                 name={`player_${player.id}`}
@@ -88,9 +88,9 @@ const {
                 class="radio radio-xs sm:radio-sm radio-error"
                 checked={isNone}
               />
-            </div>
+            </label>
 
-            <div class="flex justify-center rounded">
+            <label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer rounded">
               <input
                 type="radio"
                 name={`player_${player.id}`}
@@ -100,9 +100,9 @@ const {
                 class="player-selector radio radio-xs sm:radio-sm radio-warning"
                 checked={isLight}
               />
-            </div>
+            </label>
 
-            <div class="flex justify-center rounded">
+            <label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer rounded">
               <input
                 type="radio"
                 name={`player_${player.id}`}
@@ -112,7 +112,7 @@ const {
                 class="player-selector radio radio-xs sm:radio-sm radio-neutral dark:radio-primary"
                 checked={isDark}
               />
-            </div>
+            </label>
           </div>
         );
       })
