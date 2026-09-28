@@ -33,6 +33,8 @@ export interface ProgressiveBadge {
   name: string;
   icon: string;
   category: Exclude<BadgeCategory, "especial">;
+  description: string;
+  metric: string;
   tiers: { tier: TierKey; threshold: number }[];
 }
 
@@ -42,6 +44,8 @@ export interface SpecialBadge {
   icon: string;
   category: "especial";
   description: string;
+  howToGet: string;
+  style: string;
 }
 
 export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
@@ -50,6 +54,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Trayectoria",
     icon: "material-symbols:footprint",
     category: "trayectoria",
+    description: "Reconoce la participación constante en partidos del club.",
+    metric: "Partidos jugados",
     tiers: [
       { tier: "bronze", threshold: 5 },
       { tier: "silver", threshold: 10 },
@@ -66,6 +72,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Ganador",
     icon: "material-symbols:trophy",
     category: "ganador",
+    description: "Premia la acumulación de victorias a lo largo del tiempo.",
+    metric: "Victorias totales",
     tiers: [
       { tier: "bronze", threshold: 3 },
       { tier: "silver", threshold: 5 },
@@ -82,6 +90,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Leyenda",
     icon: "material-symbols:workspace-premium",
     category: "leyenda",
+    description: "Celebra la acumulación de puntos en la historia del club.",
+    metric: "Puntos totales",
     tiers: [
       { tier: "bronze", threshold: 10 },
       { tier: "silver", threshold: 15 },
@@ -98,6 +108,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Rachas",
     icon: "material-symbols:local-fire-department",
     category: "rachas",
+    description: "Premia las rachas ganadoras consecutivas.",
+    metric: "Racha de victorias",
     tiers: [
       { tier: "bronze", threshold: 3 },
       { tier: "silver", threshold: 5 },
@@ -109,6 +121,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Duplas",
     icon: "material-symbols:group-add",
     category: "duplas",
+    description: "Celebra la química con un compañero constante.",
+    metric: "Victorias con mismo compañero",
     tiers: [
       { tier: "bronze", threshold: 5 },
       { tier: "silver", threshold: 10 },
@@ -120,6 +134,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Consistencia",
     icon: "material-symbols:calendar-month",
     category: "consistencia",
+    description: "Reconoce la participación sostenida en la temporada.",
+    metric: "Partidos jugados (temporada)",
     tiers: [
       { tier: "bronze", threshold: 10 },
       { tier: "silver", threshold: 20 },
@@ -131,6 +147,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Remontada",
     icon: "material-symbols:restart-alt",
     category: "comeback",
+    description: "Premia levantarse tras una derrota.",
+    metric: "Victorias seguidas tras derrota",
     tiers: [
       { tier: "bronze", threshold: 3 },
       { tier: "silver", threshold: 5 },
@@ -141,6 +159,8 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
     name: "Dueño de la Cancha",
     icon: "material-symbols:stadium",
     category: "field",
+    description: "Domina una sede específica.",
+    metric: "Victorias en una cancha",
     tiers: [
       { tier: "bronze", threshold: 10 },
       { tier: "silver", threshold: 15 },
@@ -150,14 +170,78 @@ export const PROGRESSIVE_BADGES: ProgressiveBadge[] = [
 ];
 
 export const SPECIAL_BADGES: SpecialBadge[] = [
-  { id: "nemesis", name: "Némesis", icon: "material-symbols:swords", category: "especial", description: "Vencer al mismo rival 5+ veces" },
-  { id: "clutch-king", name: "Sangre Fría", icon: "material-symbols:whatshot", category: "especial", description: "80%+ victorias en últimos 5" },
-  { id: "iron-man", name: "Hombre de Hierro", icon: "material-symbols:shield", category: "especial", description: "Jugó todos los partidos de la temporada" },
-  { id: "underdog", name: "El Tapado", icon: "material-symbols:pets", category: "especial", description: "Ganó remontando posiciones" },
-  { id: "social-butterfly", name: "Alma de la Fiesta", icon: "material-symbols:groups", category: "especial", description: "Jugó con todos los jugadores activos" },
-  { id: "presentismo", name: "Presentismo Perfecto", icon: "material-symbols:event-available", category: "especial", description: "Jugó todas las temporadas" },
-  { id: "especialista-claro", name: "Especialista Claro", icon: "material-symbols:sunny", category: "especial", description: "Rinde mejor de claro" },
-  { id: "especialista-oscuro", name: "Especialista Oscuro", icon: "material-symbols:dark-mode", category: "especial", description: "Rinde mejor de oscuro" },
+  {
+    id: "nemesis",
+    name: "Némesis",
+    icon: "material-symbols:swords",
+    category: "especial",
+    description: "Dominio sobre un rival específico.",
+    howToGet: "Vencer al mismo rival 5 o más veces.",
+    style: "bg-red-50 text-red-700 border-red-400 dark:bg-red-950/60 dark:text-red-300 dark:border-red-700",
+  },
+  {
+    id: "clutch-king",
+    name: "Sangre Fría",
+    icon: "material-symbols:whatshot",
+    category: "especial",
+    description: "Rendimiento máximo en los últimos partidos.",
+    howToGet: "Lograr 80%+ de victorias en los últimos 5 partidos.",
+    style: "bg-amber-50 text-amber-800 border-amber-400 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700",
+  },
+  {
+    id: "iron-man",
+    name: "Hombre de Hierro",
+    icon: "material-symbols:shield",
+    category: "especial",
+    description: "Presencia total en la temporada.",
+    howToGet: "Jugar todos los partidos de la temporada actual.",
+    style: "bg-cyan-50 text-cyan-800 border-cyan-400 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-700",
+  },
+  {
+    id: "underdog",
+    name: "El Tapado",
+    icon: "material-symbols:pets",
+    category: "especial",
+    description: "Remontada de temporada completa.",
+    howToGet: "Perder el primer partido de la temporada y ganar el último.",
+    style: "bg-purple-50 text-purple-800 border-purple-400 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-700",
+  },
+  {
+    id: "social-butterfly",
+    name: "Alma de la Fiesta",
+    icon: "material-symbols:groups",
+    category: "especial",
+    description: "Juega con todos los compañeros posibles.",
+    howToGet: "Jugar al menos un partido con cada jugador activo del club.",
+    style: "bg-emerald-50 text-emerald-800 border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700",
+  },
+  {
+    id: "presentismo",
+    name: "Presentismo Perfecto",
+    icon: "material-symbols:event-available",
+    category: "especial",
+    description: "Participación en todas las temporadas del club.",
+    howToGet: "Jugar al menos 3 partidos en cada temporada desde la fundación del club.",
+    style: "bg-purple-50 text-purple-800 border-purple-400 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-700",
+  },
+  {
+    id: "especialista-claro",
+    name: "Especialista Claro",
+    icon: "material-symbols:sunny",
+    category: "especial",
+    description: "Mayor rendimiento con la camiseta clara.",
+    howToGet: "Tener más victorias jugando de claro que de oscuro.",
+    style: "bg-orange-50 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800",
+  },
+  {
+    id: "especialista-oscuro",
+    name: "Especialista Oscuro",
+    icon: "material-symbols:dark-mode",
+    category: "especial",
+    description: "Mayor rendimiento con la camiseta oscura.",
+    howToGet: "Tener más victorias jugando de oscuro que de claro.",
+    style: "bg-indigo-50 text-indigo-800 border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700",
+  },
 ];
 
 export interface BadgeMetrics {
