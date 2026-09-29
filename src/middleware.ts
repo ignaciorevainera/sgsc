@@ -3,7 +3,8 @@ import { createAstroSupabase } from "@/lib/supabase";
 import { isSameOrigin } from "@/lib/utils/csrf";
 
 const PROTECTED_PREFIXES = ["/admin"];
-const CSRF_PROTECTED_PREFIXES = ["/admin", "/api/auth/signout"];
+const CSRF_PROTECTED_PREFIXES = ["/admin", "/api/", "/login"];
+const MUTATION_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
@@ -39,11 +40,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (
-    context.request.method === "POST" &&
+    MUTATION_METHODS.includes(context.request.method) &&
     CSRF_PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix))
   ) {
+    const secFetchSite = context.request.headers.get("sec-fetch-site");
+    if (secFetchSite === "cross-site") {
+      return new Response("Forbidden: Cross-Site Request Blocked", { status: 403 });
+    }
     if (!isSameOrigin(context.request, context.url.origin)) {
-      return new Response("Forbidden", { status: 403 });
+      return new Response("Forbidden: Invalid Origin", { status: 403 });
     }
   }
 
