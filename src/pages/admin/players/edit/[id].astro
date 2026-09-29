@@ -3,10 +3,9 @@ import { Icon } from "astro-icon/components";
 import PlayerFormFields from "@/components/admin/PlayerFormFields.astro";
 
 import {
-  formDataToPlayerInput,
-  playerSchema,
-  toFieldErrors,
-} from "@/lib/schemas/adminSchemas";
+  extractPlayerFormValues,
+  validatePlayerForm,
+} from "@/lib/utils/playerForm";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
 
@@ -62,25 +61,16 @@ if (Astro.request.method === "POST") {
       return Astro.redirect(`/admin/players/edit/${id}?toast=success&msg=Estado+actualizado+correctamente`);
     }
   } else {
-    const rawFoot = formData.get("preferred_foot")?.toString().trim() ?? "";
-    formValues = {
-      nickname: (formData.get("nickname")?.toString() ?? ""),
-      first_name: (formData.get("first_name")?.toString() ?? ""),
-      last_name: (formData.get("last_name")?.toString() ?? ""),
-      birth_date: (formData.get("birth_date")?.toString() ?? ""),
-      preferred_foot: (rawFoot === "right" || rawFoot === "left" || rawFoot === "both" ? rawFoot : null),
-      is_guest: formData.get("is_guest") === "on" || formData.get("is_guest") === "true",
-    };
+    formValues = extractPlayerFormValues(formData);
+    const validation = validatePlayerForm(formData);
 
-    const parsed = playerSchema.safeParse(formDataToPlayerInput(formData));
-    if (!parsed.success) {
-      fieldErrors = toFieldErrors(parsed.error);
-      errorMessage = "Revisa los campos marcados en rojo.";
+    if (!validation.success || !validation.data) {
+      fieldErrors = validation.fieldErrors ?? {};
+      errorMessage = validation.errorMessage || "Revisa los campos marcados en rojo.";
     } else {
-      const { name: _ignored, ...playerInput } = parsed.data;
       const { error: updateError } = await supabase
         .from("players")
-        .update({ ...playerInput })
+        .update({ ...validation.data })
         .eq("id", id);
 
       if (updateError) {
