@@ -1,5 +1,5 @@
 -- view_player_streaks
-create or replace view view_player_streaks as
+create or replace view view_player_streaks with (security_invoker = true) as
 with ordered as (
   select
     mp.player_id,
@@ -54,7 +54,7 @@ left join lengths c
 group by p.id, c.outcome, c.len;
 
 -- view_head_to_head
-create or replace view view_head_to_head as
+create or replace view view_head_to_head with (security_invoker = true) as
 with pairs as (
   select
     a.player_id as player_a_id,
@@ -131,7 +131,7 @@ join last5 l
   on l.player_a_id = a.player_a_id and l.player_b_id = a.player_b_id;
 
 -- view_field_dominance
-create or replace view view_field_dominance as
+create or replace view view_field_dominance with (security_invoker = true) as
 with field_stats as (
   select
     mp.player_id,
