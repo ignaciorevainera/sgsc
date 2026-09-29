@@ -53,7 +53,7 @@ describe("GET /api/health", () => {
 
     expect(response.status).toBe(500);
     expect(body.status).toBe("error");
-    expect(body.message).toBe("connection refused");
+    expect(body.message).toBe("Database connection failed");
     expect(response.headers.get("Content-Type")).toBe("application/json");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });

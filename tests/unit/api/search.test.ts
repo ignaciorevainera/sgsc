@@ -132,7 +132,7 @@ describe("GET /api/search", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("Content-Type")).toBe("application/json");
     const body = await response.json();
-    expect(body).toEqual({ error: "Player table error" });
+    expect(body).toEqual({ error: "Internal server error" });
   });
 
   it("returns 500 when matches query fails", async () => {
@@ -143,7 +143,7 @@ describe("GET /api/search", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("Content-Type")).toBe("application/json");
     const body = await response.json();
-    expect(body).toEqual({ error: "Matches table error" });
+    expect(body).toEqual({ error: "Internal server error" });
   });
 
   it("returns 500 when fields query fails", async () => {
@@ -154,7 +154,7 @@ describe("GET /api/search", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("Content-Type")).toBe("application/json");
     const body = await response.json();
-    expect(body).toEqual({ error: "Fields table error" });
+    expect(body).toEqual({ error: "Internal server error" });
   });
 
   it("handles null query data gracefully without throwing", async () => {

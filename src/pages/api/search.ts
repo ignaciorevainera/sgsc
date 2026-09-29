@@ -23,13 +23,14 @@ export const GET: APIRoute = async (context) => {
   ]);
 
   if (playersRes.error || matchesRes.error || fieldsRes.error) {
-    const error =
-      playersRes.error?.message ||
-      matchesRes.error?.message ||
-      fieldsRes.error?.message ||
-      "Internal server error";
+    console.error(
+      "[API Error] /api/search:",
+      playersRes.error,
+      matchesRes.error,
+      fieldsRes.error,
+    );
 
-    return new Response(JSON.stringify({ error }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

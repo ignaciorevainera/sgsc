@@ -13,8 +13,9 @@ export const GET: APIRoute = async (context) => {
   const latencyMs = Date.now() - startTime;
 
   if (error) {
+    console.error("[API Error] /api/health:", error);
     return new Response(
-      JSON.stringify({ status: "error", message: error.message }),
+      JSON.stringify({ status: "error", message: "Database connection failed" }),
       {
         status: 500,
         headers: {

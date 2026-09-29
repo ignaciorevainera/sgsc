@@ -21,7 +21,8 @@ export const GET: APIRoute = async (context) => {
     .order("nickname", { ascending: true });
 
   if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("[API Error] /api/players:", error);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
