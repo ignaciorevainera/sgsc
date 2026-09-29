@@ -27,10 +27,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    const isAdmin = user?.app_metadata?.role === "admin";
+
+    if (!user || !isAdmin) {
       context.locals.session = null;
       context.locals.user = null;
-      return context.redirect("/login");
+      return context.redirect(user ? "/login?error=unauthorized" : "/login");
     }
 
     context.locals.user = user;

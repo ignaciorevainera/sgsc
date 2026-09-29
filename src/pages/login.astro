@@ -5,14 +5,17 @@ import Alert from "@/components/shared/Alert.astro";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
 
-const supabase = createAstroSupabase(Astro);
+const supabase = Astro.locals.supabase ?? createAstroSupabase(Astro);
 
-// Si ya estás logueado, redirigir al Admin
-if (Astro.locals.session) {
+const isAdmin = Astro.locals.user?.app_metadata?.role === "admin";
+if (Astro.locals.session && isAdmin) {
   return Astro.redirect("/admin");
 }
 
 let errorMessage = "";
+if (Astro.url.searchParams.get("error") === "unauthorized") {
+  errorMessage = "Acceso denegado: se requieren permisos de administrador.";
+}
 
 if (Astro.request.method === "POST") {
   try {
