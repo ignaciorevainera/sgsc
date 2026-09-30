@@ -25,53 +25,46 @@ const minMatchesParam = Number(Astro.url.searchParams.get("min_matches"));
 const minMatches =
   Number.isInteger(minMatchesParam) && minMatchesParam > 1 ? minMatchesParam : 0;
 
-const targetSeason = seasonParam || currentYear;
+const { data: yearlyTotals } = await supabase
+  .from("view_totals_yearly")
+  .select("year")
+  .order("year", { ascending: false });
 
-let playersQuery;
-if (targetSeason === "Histórico") {
-  playersQuery = supabase
-    .from("view_player_stats_all_time")
-    .select("player_id, nickname, matches_played, wins, draws, losses, points, win_pct, attendance_pct, form_array, is_guest")
-    .eq("is_guest", false);
-} else {
-  playersQuery = supabase
-    .from("view_player_stats_yearly")
-    .select("player_id, nickname, matches_played, wins, draws, losses, points, win_rate, draw_rate, loss_rate, attendance_pct, form_array, effectiveness, is_guest")
-    .eq("year", Number(targetSeason))
-    .eq("is_guest", false);
-}
+const availableYears = (yearlyTotals ?? [])
+  .map((y) => y.year)
+  .filter((y): y is number => y !== null);
 
-const [
-  { data: yearsData },
-  { data: rawPlayers, error },
-  { data: streaksData }
-] = await Promise.all([
-  supabase.from("view_player_stats_yearly").select("year"),
+const defaultYear = availableYears.length > 0 ? String(availableYears[0]) : currentYear;
+const season = seasonParam || defaultYear;
+const targetSeason = season === "Histórico" ? "all" : season;
+
+const playersQuery =
+  targetSeason === "all"
+    ? supabase
+        .from("view_player_stats_all_time")
+        .select(
+          "player_id, nickname, matches_played, wins, draws, losses, points, win_pct, win_rate, draw_rate, loss_rate, attendance_pct, form_array, is_guest",
+        )
+        .eq("is_guest", false)
+    : supabase
+        .from("view_player_stats_yearly")
+        .select(
+          "player_id, nickname, matches_played, wins, draws, losses, points, win_rate, draw_rate, loss_rate, attendance_pct, form_array, effectiveness, is_guest",
+        )
+        .eq("year", Number(targetSeason))
+        .eq("is_guest", false);
+
+const [{ data: rawPlayers, error }, { data: streaksData }] = await Promise.all([
   playersQuery,
   supabase
     .from("view_player_streaks")
     .select("player_id, current_streak_type, current_streak_length"),
 ]);
 
-const availableYears = [...new Set(yearsData?.map((y) => y.year))].sort(
-  (a, b) => (b || 0) - (a || 0)
-);
-const defaultYear = availableYears.length > 0 ? String(availableYears[0]) : currentYear;
-const season = seasonParam || defaultYear;
 const seasons = [...availableYears.map(String), "Histórico"];
 if (seasons.length === 1) seasons.unshift(currentYear);
 
-let finalPlayers = rawPlayers;
-if (!seasonParam && defaultYear !== targetSeason && (!rawPlayers || rawPlayers.length === 0)) {
-  const { data: fallbackPlayers } = await supabase
-    .from("view_player_stats_yearly")
-    .select("player_id, nickname, matches_played, wins, draws, losses, points, win_rate, draw_rate, loss_rate, attendance_pct, form_array, effectiveness, is_guest")
-    .eq("year", Number(defaultYear))
-    .eq("is_guest", false);
-  if (fallbackPlayers) {
-    finalPlayers = fallbackPlayers;
-  }
-}
+const finalPlayers = rawPlayers ?? [];
 
 const sortOptions = [
   { value: "points", label: "Puntos" },
