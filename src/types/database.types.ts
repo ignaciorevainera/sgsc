@@ -297,6 +297,15 @@ export type Database = {
         }
         Relationships: []
       }
+      view_player_team_loyalty: {
+        Row: {
+          count: number | null
+          nickname: string | null
+          player_id: string | null
+          team: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       create_complete_match: {

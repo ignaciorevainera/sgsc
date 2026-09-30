@@ -1,5 +1,6 @@
 ---
-Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+import { applyEdgeCache } from "@/lib/utils/cache";
+applyEdgeCache(Astro);
 
 import { Icon } from "astro-icon/components";
 import { createAstroSupabase } from "@/lib/supabase";
@@ -9,41 +10,51 @@ import Title from "@/components/shared/Title.astro";
 
 const supabase = createAstroSupabase(Astro);
 
-// 1. Obtener todos los partidos y apariciones en paralelo
-const [{ data: allMatches, error: matchesError }, { data: rawAppearances }] =
-  await Promise.all([
-    supabase
-      .from("matches")
-      .select("result, date")
-      .order("date", { ascending: false }),
-    supabase
-      .from("match_players")
-      .select("team, players (nickname, is_guest)")
-      .eq("players.is_guest", false),
-  ]);
+const [
+  { data: allMatches, error: matchesError },
+  { data: topLightData, error: lightError },
+  { data: topDarkData, error: darkError },
+] = await Promise.all([
+  supabase
+    .from("matches")
+    .select("result, date")
+    .order("date", { ascending: false }),
+  supabase
+    .from("view_player_team_loyalty")
+    .select("nickname, count")
+    .eq("team", "light")
+    .limit(5),
+  supabase
+    .from("view_player_team_loyalty")
+    .select("nickname, count")
+    .eq("team", "dark")
+    .limit(5),
+]);
 
-const appearances: Record<string, Record<string, number>> = {
-  light: {},
-  dark: {},
+const hasError = !!(matchesError || lightError || darkError);
+const matches = allMatches || [];
+const totalMatches = matches.length;
+
+const stats = {
+  light: matches.filter((m) => m.result === "light").length,
+  dark: matches.filter((m) => m.result === "dark").length,
+  draw: matches.filter((m) => m.result === "draw").length,
 };
 
-(rawAppearances as RawAppearance[] | null)?.forEach((record) => {
-  const name = getNickname(record.players);
-  if (!name) return;
-  if (!appearances[record.team][name]) appearances[record.team][name] = 0;
-  appearances[record.team][name]++;
-});
+const lightPct = totalMatches > 0 ? (stats.light / totalMatches) * 100 : 0;
+const darkPct = totalMatches > 0 ? (stats.dark / totalMatches) * 100 : 0;
+const drawPct = totalMatches > 0 ? (stats.draw / totalMatches) * 100 : 0;
 
-const getTopLoyal = (team: "light" | "dark") =>
-  Object.entries(appearances[team])
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5);
+const topLight = (topLightData ?? []).map((row) => ({
+  name: row.nickname ?? "Desconocido",
+  count: row.count ?? 0,
+}));
 
-const topLight = getTopLoyal("light");
-const topDark = getTopLoyal("dark");
+const topDark = (topDarkData ?? []).map((row) => ({
+  name: row.nickname ?? "Desconocido",
+  count: row.count ?? 0,
+}));
 
-// 3. Últimos 5 Enfrentamientos
 const recentForm = matches.slice(0, 5).map((m) => m.result);
 const hasMatches = !hasError && matches.length > 0;
 ---
