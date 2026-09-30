@@ -4,7 +4,7 @@
 **Entorno Tecnológico:** Astro 6 (SSR, Vercel Serverless) / Tailwind CSS 4 / DaisyUI 5 / Supabase PostgreSQL / PostgREST  
 **Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-09-27)  
 **Tipo de Auditoría:** Estática, Arquitectural, Rendimiento, UX/UI, Accesibilidad y Seguridad  
-**Estado:** En Progreso — Fases 1, 2, 3, 4 y 5 Implementadas (32/58 hallazgos resueltos o descartados por diseño en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza` y `feat/fase-5-seguridad-y-blindaje`)  
+**Estado:** En Progreso — Fases 1, 2, 3, 4, 5 y 6 Implementadas (41/58 hallazgos resueltos o descartados por diseño en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje` y `feat/fase-6-optimizacion-ssr-y-db`)  
 
 ---
 
@@ -79,19 +79,19 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **DUP-14** | Reuso | **Baja** | Pendiente | 10 archivos en `src/lib/` y `src/pages/` | Ver ficha DUP-14 | Reinvención recurrente de porcentajes con protección /0 | Multiplicación de micro-lógicas aritméticas básicas | Bajo |
 | **PERF-DB-01** | Rendimiento | **Crítica** | ✅ Resuelto (F2) | `src/pages/matches.astro` | 28-50, 64-85 | Ingesta no paginada y filtrado de partidos en memoria | Alto consumo de memoria en Vercel y truncamiento a 1000 filas | Medio |
 | **PERF-DB-02** | Rendimiento | **Alta** | ✅ Resuelto (F2) | `src/pages/hall-of-fame.astro` | 88-103, 110-171 | Combinatoria $O(K^2)$ en Node.js sobre todo el historial | Consumo intensivo de CPU en servidor serverless en cada petición | Medio |
-| **PERF-DB-03** | Rendimiento | **Alta** | Pendiente | `src/pages/players/[id].astro` | 55-100, 123-130 | Waterfall secuencial y escaneo de todos los jugadores | Latencia de red innecesaria (TTFB) y consumo de datos excesivo | Medio |
+| **PERF-DB-03** | Rendimiento | **Alta** | ✅ Resuelto (F6) | `src/pages/players/[id].astro` | 55-100, 123-130 | Waterfall secuencial y escaneo de todos los jugadores | Latencia de red innecesaria (TTFB) y consumo de datos excesivo | Medio |
 | **PERF-DB-04** | Rendimiento | **Alta** | ✅ Resuelto (F2) | `src/pages/players/[id]/badges.astro` & search | 33-38, 66-72, 77-79 | Cascada secuencial de 3 etapas con cláusulas `.in()` masivas | Múltiples viajes de ida y vuelta a la base de datos ralentizan SSR | Medio |
-| **PERF-DB-05** | Rendimiento | **Media** | Pendiente | `src/pages/admin/matches/create.astro` & `edit` | `create:16-28`, `edit:21-42` | `await` secuenciales no paralelizados en carga de admin | Demora innecesaria en la carga de formularios administrativos | Bajo |
-| **PERF-DB-06** | Rendimiento | **Media** | Pendiente | `src/pages/index.astro` | 21-26, 55 | Consulta redundante de conteo exacto de partidos en home | Petición HTTP extra a PostgREST sólo para verificar conexión | Bajo |
-| **PERF-DB-07** | Rendimiento | **Media** | Pendiente | `src/pages/teams.astro` | 19-35 | Escaneo completo de `match_players` y conteo en memoria | Procesamiento innecesario en backend para jugadores fieles | Medio |
-| **PERF-DB-08** | Rendimiento | **Media** | Pendiente | `src/pages/ranking.astro` | 51, 67-76 | Consulta especulativa que detona segundo query secuencial | Aumento de latencia si la temporada inicial no contiene datos | Bajo |
+| **PERF-DB-05** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/admin/matches/create.astro` & `edit` | `create:16-28`, `edit:21-42` | `await` secuenciales no paralelizados en carga de admin | Demora innecesaria en la carga de formularios administrativos | Bajo |
+| **PERF-DB-06** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/index.astro` | 21-26, 55 | Consulta redundante de conteo exacto de partidos en home | Petición HTTP extra a PostgREST sólo para verificar conexión | Bajo |
+| **PERF-DB-07** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/teams.astro` | 19-35 | Escaneo completo de `match_players` y conteo en memoria | Procesamiento innecesario en backend para jugadores fieles | Medio |
+| **PERF-DB-08** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/ranking.astro` | 51, 67-76 | Consulta especulativa que detona segundo query secuencial | Aumento de latencia si la temporada inicial no contiene datos | Bajo |
 | **PERF-DB-09** | Rendimiento | **Alta** | ✅ Resuelto (F2) | `supabase/migrations/20260822231446*.sql` | Archivo de migración | Ausencia de índices en claves foráneas y fechas de partidos | Búsquedas secuenciales en Postgres en uniones y filtros frecuentes | Bajo |
-| **PERF-DB-10** | Rendimiento | **Baja** | Pendiente | `src/types/database.types.ts` & `AGENTS.md` | 163-181, 274-286 | Vistas SQL precalculadas no consumidas en código | Código SQL mantenido en base de datos sin aprovechamiento | Bajo |
+| **PERF-DB-10** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `src/types/database.types.ts` & `AGENTS.md` | 163-181, 274-286 | Vistas SQL precalculadas no consumidas en código | Código SQL mantenido en base de datos sin aprovechamiento | Bajo |
 | **PERF-SSR-01** | Rendimiento | **Baja** | ❌ Descartado por Diseño | `src/pages/badges.astro`, `404.astro`, `500.astro` | `badges:1-361`, `404:1-45` | Ejecución Serverless en páginas estáticas sin `prerender` | Incompatible con SSR Auth: `Header.astro` requiere `Astro.locals.session` para renderizar navbar autenticada | Bajo |
 | **PERF-SSR-02** | Rendimiento | **Alta** | Pendiente | `src/pages/calendar.astro` | 105-132 | DOM masivo por renderizado oculto de todos los partidos | Sobrecarga de transferencia HTML y parsing pesado en cliente | Medio |
-| **PERF-SSR-03** | Rendimiento | **Media** | Pendiente | `src/middleware.ts` | 12-18, 23-35 | Evaluación de auth en públicas y chequeo doble en admin | Sobrecarga de latencia fija en cada petición atendida por SSR | Bajo |
-| **PERF-SSR-04** | Rendimiento | **Media** | Pendiente | `src/pages/index.astro` & públicas | `index:2-5`, `matches:2-5` | Cabeceras de caché CDN agresivas en rutas semi-dinámicas | Riesgo de entrega de vistas caducadas tras cambios recientes | Bajo |
-| **PERF-SSR-05** | Rendimiento | **Baja** | Pendiente | `astro.config.mjs` | 27-30 | Prefetch excesivo al pasar el cursor (`prefetchAll: true`) | Ráfagas de peticiones SSR innecesarias sobre el servidor Vercel | Bajo |
+| **PERF-SSR-03** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/middleware.ts` | 12-18, 23-35 | Evaluación de auth en públicas y chequeo doble en admin | Sobrecarga de latencia fija en cada petición atendida por SSR | Bajo |
+| **PERF-SSR-04** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/index.astro` & públicas | `index:2-5`, `matches:2-5` | Cabeceras de caché CDN agresivas en rutas semi-dinámicas | Riesgo de entrega de vistas caducadas tras cambios recientes | Bajo |
+| **PERF-SSR-05** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `astro.config.mjs` | 27-30 | Prefetch excesivo al pasar el cursor (`prefetchAll: true`) | Ráfagas de peticiones SSR innecesarias sobre el servidor Vercel | Bajo |
 | **PERF-ASSET-01**| Rendimiento | **Media** | Pendiente | `src/components/MatchCard.astro` y otros | Múltiples componentes | Inyección masiva de SVG inline en tarjetas repetitivas | Inflado del tamaño del documento HTML por markup vectorial | Medio |
 | **PERF-ASSET-02**| Rendimiento | **Baja** | Pendiente | `src/styles/global.css` & `Main.astro` | `global:1-13`, `Main:64` | Métricas de fuente tipográfica sin override para CLS | Pequeño salto visual durante la descarga de la fuente primaria | Bajo |
 | **PERF-BUNDLE-01**| Rendimiento | **Alta** | ✅ Resuelto (F4) | `src/pages/players/[id].astro` & `ProgressionChart`| 1124, 34 | Importación monolítica `chart.js/auto` (203 kB JS) | Carga de controladores de gráficos innecesarios en navegador | Bajo |
@@ -738,9 +738,11 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 
 ---
 
-#### PERF-DB-03 — Waterfall Secuencial y Escaneo de Todo el Club en `players/[id].astro`
+##### PERF-DB-03 — Waterfall Secuencial y Escaneo de Todo el Club en `players/[id].astro`
 - **Severidad:** Alta  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/pages/playerProfilePerf.test.ts` (reemplazo de escaneo de `matches` por `view_totals_yearly.select("total_matches").eq("year", currentYear).maybeSingle()`, unificación de cabeceras con `applyEdgeCache(Astro)`).
 - **Ubicación Verificada:** `src/pages/players/[id].astro:55-100, 123-130, 145-149`
 - **Descripción y Causa Raíz:**  
   La página ejecuta una cascada de consultas de 2 etapas (7 en paralelo y luego una secuencial con `.in("match_id", myMatchIds)`). Además, consulta `win_pct` de todos los socios del club para calcular el promedio general en JavaScript (`reduce()`).
@@ -764,6 +766,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-DB-05 — `await` Secuenciales No Paralelizados en Carga de Admin
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/pages/adminMatchFormsPerf.test.ts` (paralelización mediante `Promise.all` en `create.astro` y `edit/[id].astro`).
 - **Ubicación Verificada:**
   - `src/pages/admin/matches/create.astro:16-28`
   - `src/pages/admin/matches/edit/[id].astro:21-42`
@@ -777,6 +781,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-DB-06 — Consulta Redundante de Conteo Exacto en Portada
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/pages/indexPerf.test.ts` (eliminación de `matches.select("id", { count: "exact", head: true })`, estado de conexión derivado de `lastMatchError || topPlayersError`).
 - **Ubicación Verificada:** `src/pages/index.astro:21-26, 55`
 - **Descripción y Causa Raíz:**  
   Se ejecuta `matches.select("id", { count: "exact", head: true })` únicamente para evaluar si la base de datos responde (`hasConnectionError = !!matchesCountError`), descartando el resultado del conteo.
@@ -788,6 +794,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-DB-07 — Escaneo Completo de `match_players` y Conteo en Memoria en `teams.astro`
 - **Severidad:** Media  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/pages/teamsLoyaltyPerf.test.ts` (creación de vista `view_player_team_loyalty` con `security_invoker = true`, consulta de top 5 por equipo en SQL, restauración de datos de estado).
 - **Ubicación Verificada:** `src/pages/teams.astro:19-35`
 - **Descripción y Causa Raíz:**  
   Descarga la totalidad de filas de `match_players` para calcular los jugadores más fieles a los equipos claro y oscuro mediante mapas en memoria.
@@ -799,6 +807,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-DB-08 — Consulta Especulativa que Detona Segundo Query en `ranking.astro`
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/pages/rankingPerf.test.ts` (resolución anticipada de temporada activa consumiendo `view_totals_yearly` y eliminación del query fallback secuencial `fallbackPlayers`).
 - **Ubicación Verificada:** `src/pages/ranking.astro:51, 67-76`
 - **Descripción y Causa Raíz:**  
   Consulta la temporada actual por defecto sin verificar previamente si contiene partidos disputados; si el array viene vacío, dispara una segunda consulta secuencial hacia la temporada previa.
@@ -827,6 +837,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-DB-10 — Vistas SQL Precalculadas No Consumidas en el Repositorio
 - **Severidad:** Baja  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** Consumo efectivo de `view_totals_yearly` en `matches.astro` (`tests/unit/pages/matchesPerf.test.ts`), `ranking.astro` (`rankingPerf.test.ts`) y `players/[id].astro` (`playerProfilePerf.test.ts`).
 - **Ubicación Verificada:** `src/types/database.types.ts:163-181, 274-286` y `AGENTS.md:40`
 - **Descripción y Causa Raíz:**  
   `view_totals_global`, `view_totals_yearly` y `view_match_outcomes` están declaradas en tipos y documentación pero tienen 0 consultas en la aplicación.
@@ -861,6 +873,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-SSR-03 — Evaluación Global de Auth en Rutas Públicas y Chequeo Doble en Admin
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/middleware/authOptimization.test.ts` (bypass de auth para assets estáticos e imágenes, redirección inmediata de `/admin` si no hay sesión antes de `getUser()`).
 - **Ubicación Verificada:** `src/middleware.ts:12-18, 23-35`
 - **Descripción y Causa Raíz:**  
   `supabase.auth.getSession()` se ejecuta en cada visita pública. En rutas `/admin`, se invoca secuencialmente `getSession()` y luego `getUser()`, agregando latencia redundante.
@@ -872,6 +886,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-SSR-04 — Cabeceras de Caché CDN Agresivas en Rutas Semi-Dinámicas
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/lib/cache.test.ts` (calibración de TTLs predeterminados en `applyEdgeCache` a `maxAge = 30`, `sMaxAge = 60`, `stale-while-revalidate = 120`).
 - **Ubicación Verificada:** `src/pages/index.astro:2-5` y `src/pages/matches.astro:2-5`
 - **Descripción y Causa Raíz:**  
   El uso de `s-maxage=300` en páginas públicas puede hacer que los usuarios perciban desactualización de datos durante 5 minutos después de que un administrador registra un nuevo partido.
@@ -883,6 +899,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-SSR-05 — Prefetch Excesivo al Pasar el Cursor (`prefetchAll: true`)
 - **Severidad:** Baja  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 6)** — Rama `feat/fase-6-optimizacion-ssr-y-db`
+- **Verificación:** `tests/unit/config/prefetchConfig.test.ts` (`prefetchAll: false`, `defaultStrategy: "tap"` en `astro.config.mjs`).
 - **Ubicación Verificada:** `astro.config.mjs:27-30`
 - **Descripción y Causa Raíz:**  
   La configuración dispara peticiones de prefetching de rutas SSR cada vez que el usuario roza un enlace con el mouse, consumiendo ejecuciones serverless innecesarias en Vercel.
