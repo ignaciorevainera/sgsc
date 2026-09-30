@@ -1,5 +1,6 @@
 ---
-Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+import { applyEdgeCache } from "@/lib/utils/cache";
+applyEdgeCache(Astro);
 
 import { createAstroSupabase } from "@/lib/supabase";
 import { serializeJsonLd } from "@/lib/utils/security";
@@ -52,7 +53,7 @@ const [
   { data: allStats },
   { data: allPlayerMatches },
   { count: activePlayerCount },
-  { count: seasonTotalMatches },
+  { data: seasonTotals },
 ] = await Promise.all([
   supabase
     .from("players")
@@ -94,11 +95,13 @@ const [
     .select("id", { count: "exact", head: true })
     .eq("is_guest", false),
   supabase
-    .from("matches")
-    .select("id", { count: "exact", head: true })
-    .gte("date", `${currentYear}-01-01`)
-    .lte("date", `${currentYear}-12-31`),
+    .from("view_totals_yearly")
+    .select("total_matches")
+    .eq("year", currentYear)
+    .maybeSingle(),
 ]);
+
+const seasonTotalMatches = seasonTotals?.total_matches ?? 0;
 
 if (!playerStats) return Astro.redirect("/players");
 
