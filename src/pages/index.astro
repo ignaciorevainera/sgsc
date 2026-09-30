@@ -17,11 +17,9 @@ const currentYear = getCurrentYear();
 const heroImage = getRandomHero();
 
 const [
-  { error: matchesCountError },
-  { data: lastMatchData },
-  { data: topPlayersData },
+  { data: lastMatchData, error: lastMatchError },
+  { data: topPlayersData, error: topPlayersError },
 ] = await Promise.all([
-  supabase.from("matches").select("id", { count: "exact", head: true }),
   supabase
     .from("matches")
     .select(
@@ -50,7 +48,7 @@ const [
 
 const lastMatch = lastMatchData?.[0];
 const topPlayers = topPlayersData ?? [];
-const hasConnectionError = !!matchesCountError;
+const hasConnectionError = !!(lastMatchError || topPlayersError);
 
 // --- CONFIGURACIÓN UI ---
 
