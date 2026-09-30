@@ -13,20 +13,19 @@ import {
 const { supabase } = Astro.locals;
 
 
-// --- DATA ---
-const { data: players } = await supabase
-  .from("players")
-  .select("id, nickname, is_guest")
-  .eq("is_active", true) // <--- Agrega esto
-  // 1. Primero por Estado: 'false' (Socio) va antes que 'true' (Invitado)
-  .order("is_guest", { ascending: true })
-  // 2. Luego Alfabéticamente por Apodo
-  .order("nickname", { ascending: true });
+const [{ data: players }, { data: fields }] = await Promise.all([
+  supabase
+    .from("players")
+    .select("id, nickname, is_guest")
+    .eq("is_active", true)
+    .order("is_guest", { ascending: true })
+    .order("nickname", { ascending: true }),
+  supabase
+    .from("fields")
+    .select("id, name")
+    .order("name"),
+]);
 
-const { data: fields } = await supabase
-  .from("fields")
-  .select("id, name")
-  .order("name");
 
 // --- POST LOGIC ---
 let errorMessage = "";

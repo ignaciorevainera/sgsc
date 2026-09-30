@@ -17,30 +17,28 @@ if (!id) return Astro.redirect("/admin/matches");
 let errorMessage = "";
 let fieldErrors: Record<string, string> = {};
 
-// 1. Obtener datos para llenar el formulario
-// A. El partido actual
-const { data: match } = await supabase
-  .from("matches")
-  .select(
-    "id, date, field_id, result, video_url, match_players(player_id, team)",
-  )
-  .eq("id", id)
-  .single();
+const [{ data: match }, { data: fields }, { data: players }] =
+  await Promise.all([
+    supabase
+      .from("matches")
+      .select(
+        "id, date, field_id, result, video_url, match_players(player_id, team)",
+      )
+      .eq("id", id)
+      .single(),
+    supabase
+      .from("fields")
+      .select("id, name")
+      .order("name"),
+    supabase
+      .from("players")
+      .select("id, nickname, is_guest")
+      .eq("is_active", true)
+      .order("is_guest", { ascending: true })
+      .order("nickname", { ascending: true }),
+  ]);
 
-// Si no existe el partido, volvemos a la lista (o da error si no manejas el 404 manual)
 if (!match) return Astro.redirect("/admin/matches");
-
-// B. Listas para los selectores (Canchas y Jugadores)
-const { data: fields } = await supabase
-  .from("fields")
-  .select("id, name")
-  .order("name");
-const { data: players } = await supabase
-  .from("players")
-  .select("id, nickname, is_guest")
-  .eq("is_active", true) // <--- Agrega esto
-  .order("is_guest", { ascending: true })
-  .order("nickname", { ascending: true });
 
 // C. Calcular quién jugaba dónde para marcar los checkboxes
 const lightIds = match.match_players
