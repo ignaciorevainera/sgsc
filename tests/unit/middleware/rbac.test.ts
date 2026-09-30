@@ -42,6 +42,16 @@ describe("Middleware RBAC Protection (SEC-03)", () => {
   });
 
   it("redirects authenticated non-admin users to /login?error=unauthorized", async () => {
+    mockGetSession.mockResolvedValue({
+      data: {
+        session: {
+          user: {
+            id: "u123",
+            app_metadata: { role: "authenticated" },
+          },
+        } as any,
+      },
+    });
     mockGetUser.mockResolvedValue({
       data: {
         user: {
@@ -73,6 +83,11 @@ describe("Middleware RBAC Protection (SEC-03)", () => {
       id: "u-admin",
       app_metadata: { role: "admin" },
     };
+    mockGetSession.mockResolvedValue({
+      data: {
+        session: { user: adminUser } as any,
+      },
+    });
     mockGetUser.mockResolvedValue({ data: { user: adminUser } });
 
     const { onRequest } = await import("../../../src/middleware");

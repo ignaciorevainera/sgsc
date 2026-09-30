@@ -5,11 +5,21 @@ import { isSameOrigin } from "@/lib/utils/csrf";
 const PROTECTED_PREFIXES = ["/admin"];
 const CSRF_PROTECTED_PREFIXES = ["/admin", "/api/", "/login"];
 const MUTATION_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
+const STATIC_EXTENSIONS = /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|woff|woff2|ttf|map)$/i;
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
-  const supabase = createAstroSupabase(context);
 
+  const isStaticAsset =
+    path.startsWith("/_astro/") ||
+    path.startsWith("/_image") ||
+    STATIC_EXTENSIONS.test(path);
+
+  if (isStaticAsset) {
+    return next();
+  }
+
+  const supabase = createAstroSupabase(context);
   context.locals.supabase = supabase;
 
   const {
@@ -24,6 +34,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   );
 
   if (isProtectedRoute) {
+    if (!session) {
+      context.locals.session = null;
+      context.locals.user = null;
+      return context.redirect("/login");
+    }
+
     const {
       data: { user },
     } = await supabase.auth.getUser();

@@ -25,8 +25,8 @@ export default defineConfig({
     },
   }),
   prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "hover",
+    prefetchAll: false,
+    defaultStrategy: "tap",
   },
   compressHTML: true,
 });

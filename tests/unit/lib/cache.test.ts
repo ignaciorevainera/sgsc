@@ -38,11 +38,11 @@ describe("applyEdgeCache", () => {
       },
     };
 
-    applyEdgeCache(mockAstro as any, 60, 300);
+    applyEdgeCache(mockAstro as any);
 
     expect(mockAstro.response.headers.set).toHaveBeenCalledWith(
       "Cache-Control",
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+      "public, max-age=30, s-maxage=60, stale-while-revalidate=120"
     );
     expect(mockAstro.response.headers.append).toHaveBeenCalledWith("Vary", "Cookie");
   });
