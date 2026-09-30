@@ -29,19 +29,17 @@ const filters = getFilters<MatchFilters>(Astro.url, {
 const hasActiveFilters =
   filters.year !== "" || filters.from !== "" || filters.to !== "" || filters.field_id !== "" || filters.video !== "" || filters.result !== "";
 
-const [{ data: fieldsList }, { data: allDatesData }] = await Promise.all([
+const [{ data: fieldsList }, { data: yearlyTotalsData }] = await Promise.all([
   supabase.from("fields").select("id, name, city").order("name"),
-  supabase.from("matches").select("date").order("date", { ascending: false }),
+  supabase
+    .from("view_totals_yearly")
+    .select("year")
+    .order("year", { ascending: false }),
 ]);
 
-const yearOf = (m: { date: string }): string | null => {
-  const y = getYearFromDate(m.date);
-  return y === null ? null : String(y);
-};
-
-const allYears = [...new Set((allDatesData || []).map(yearOf).filter((y): y is string => y !== null))].sort(
-  (a, b) => Number(b) - Number(a),
-);
+const allYears = (yearlyTotalsData ?? [])
+  .map((r) => (r.year !== null ? String(r.year) : null))
+  .filter((y): y is string => y !== null);
 
 let paginatedMatches: any[] = [];
 let totalMatches = 0;
