@@ -1,0 +1,154 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  value: number | string;
+  label: string;
+  icon: string;
+  color?:
+    | "primary"
+    | "secondary"
+    | "accent"
+    | "info"
+    | "success"
+    | "warning"
+    | "error"
+    | "neutral";
+  variant?: "boxed" | "badge" | "compact";
+  percentage?: number;
+  class?: string;
+}
+
+const {
+  value,
+  label,
+  icon,
+  color = "primary",
+  variant = "boxed",
+  percentage,
+  class: className = "",
+} = Astro.props;
+
+const colorConfig = {
+  primary: {
+    border: "border-primary/50",
+    bgSubtle: "bg-primary/10",
+    text: "text-primary",
+    icon: "text-primary",
+  },
+  secondary: {
+    border: "border-secondary/50",
+    bgSubtle: "bg-secondary/10",
+    text: "text-secondary",
+    icon: "text-secondary",
+  },
+  accent: {
+    border: "border-accent/50",
+    bgSubtle: "bg-accent/10",
+    text: "text-accent",
+    icon: "text-accent",
+  },
+  info: {
+    border: "border-info/50",
+    bgSubtle: "bg-info/10",
+    text: "text-info",
+    icon: "text-info",
+  },
+  success: {
+    border: "border-success/50",
+    bgSubtle: "bg-success/10",
+    text: "text-success",
+    icon: "text-success",
+  },
+  warning: {
+    border: "border-warning/50",
+    bgSubtle: "bg-warning/10",
+    text: "text-warning",
+    icon: "text-warning",
+  },
+  error: {
+    border: "border-error/50",
+    bgSubtle: "bg-error/10",
+    text: "text-error",
+    icon: "text-error",
+  },
+  neutral: {
+    border: "border-base-200",
+    bgSubtle: "bg-base-200/50",
+    text: "",
+    icon: "opacity-40",
+  },
+};
+
+const currentTheme = colorConfig[color] ?? colorConfig.primary;
+---
+
+{variant === "boxed" && (
+  <div
+    class:list={[
+      "card bg-base-100 h-full rounded-xl border p-4 shadow-md sm:p-5",
+      currentTheme.border,
+      className,
+    ]}
+  >
+    <div class="flex h-full flex-col items-center justify-center text-center">
+      <div
+        class:list={[
+          "mb-3 rounded-full p-3 lg:p-4",
+          currentTheme.bgSubtle,
+          currentTheme.icon,
+        ]}
+        aria-hidden="true"
+      >
+        <Icon name={icon} size={28} />
+      </div>
+      <span
+        class:list={["text-3xl font-black lg:text-4xl", currentTheme.text]}
+        aria-label={`${value} ${label}`}
+      >
+        {value}
+      </span>
+      <span
+        class:list={[
+          "mt-1 text-xs font-bold tracking-wider uppercase lg:text-sm",
+          color === "neutral" ? "text-base-content/60" : currentTheme.text,
+        ]}
+      >
+        {label}
+      </span>
+      {percentage !== undefined && (
+        <span class:list={["mt-1 text-xs font-bold", currentTheme.text]}>
+          {percentage}%
+        </span>
+      )}
+    </div>
+  </div>
+)}
+
+{variant === "compact" && (
+  <div
+    class:list={[
+      "card bg-base-100 h-full rounded-xl border p-3 shadow-md sm:p-4",
+      currentTheme.border,
+      className,
+    ]}
+  >
+    <div class="flex h-full flex-col items-center justify-center text-center">
+      <Icon name={icon} size={24} class:list={["mb-2", currentTheme.icon]} />
+      <span class:list={["text-3xl font-black", currentTheme.text]}>{value}</span>
+      <span
+        class:list={[
+          "text-xs font-bold tracking-wider uppercase",
+          color === "neutral" ? "opacity-50" : currentTheme.text,
+        ]}
+      >
+        {label}
+      </span>
+      {percentage !== undefined && (
+        <span class:list={["mt-1 text-xs font-bold", currentTheme.text]}>
+          {percentage}%
+        </span>
+      )}
+    </div>
+  </div>
+)}
