@@ -379,7 +379,7 @@ if (Astro.request.method === "POST") {
 </Main>
 
 <script>
-  import { formatDate } from "@/lib/utils/dateUtils";
+  import { buildMatchPreview, updateMatchPreviewDOM } from "@/lib/ux/matchPreview";
 
   // LÓGICA CLIENT-SIDE PARA EL PREVIEW
   const btnPreview = document.getElementById(
@@ -460,87 +460,26 @@ if (Astro.request.method === "POST") {
       return;
     }
 
-    previewDate.innerText = formatDate(date, "short");
-    previewField.innerText = fieldName;
-
-    // Estilo del Badge de Resultado
-    const resultVal = resultInput.value;
-
-    // Resetear clases del badge
-    badge.className =
-      "badge badge-lg w-full rounded-xl py-4 text-sm font-bold uppercase tracking-wide ";
-
-    // Equipos containers para el ring de ganador
-    // Resetear rings
-    lightTeam.classList.remove(
-      "ring-2",
-      "ring-emerald-400",
-      "ring-offset-2",
-      "border-yellow-400",
-    );
-    darkTeam.classList.remove(
-      "ring-2",
-      "ring-emerald-400",
-      "ring-offset-2",
-      "border-yellow-400",
-    );
-    lightTeam.classList.add("border-slate-300");
-    darkTeam.classList.add("border-slate-700");
-
-    if (resultVal === "light") {
-      badge.classList.add(
-        "border-2",
-        "border-slate-300",
-        "bg-slate-100",
-        "text-slate-700",
-      );
-      badge.innerText = "Ganó Equipo Claro";
-      // Ring al ganador
-      lightTeam.classList.add("ring-2", "ring-emerald-400", "ring-offset-2");
-    } else if (resultVal === "dark") {
-      badge.classList.add(
-        "border-2",
-        "border-slate-700",
-        "bg-slate-800",
-        "text-slate-100",
-      );
-      badge.innerText = "Ganó Equipo Oscuro";
-      // Ring al ganador
-      darkTeam.classList.add("ring-2", "ring-emerald-400", "ring-offset-2");
-    } else {
-      badge.classList.add(
-        "border-2",
-        "border-yellow-400",
-        "bg-yellow-100",
-        "text-yellow-700",
-      );
-      badge.innerText = "Empate";
-      // Ambos con borde amarillo para empate
-      lightTeam.classList.remove("border-slate-300");
-      darkTeam.classList.remove("border-slate-700");
-      lightTeam.classList.add("border-yellow-400");
-      darkTeam.classList.add("border-yellow-400");
-    }
-
-    // Listas de jugadores con estilo PlayerBadge (sin innerHTML para evitar XSS)
-    listLight.replaceChildren();
-    listDark.replaceChildren();
-
-    lightPlayers.forEach((playerName) => {
-      const badgeElement = document.createElement("span");
-      badgeElement.className =
-        "badge badge-sm h-fit rounded-lg border border-slate-300 bg-slate-200 py-1 font-medium text-slate-800";
-      badgeElement.textContent = playerName;
-      listLight.appendChild(badgeElement);
+    const model = buildMatchPreview({
+      date,
+      fieldName,
+      result: resultVal,
+      lightPlayers,
+      darkPlayers,
     });
 
-    darkPlayers.forEach((playerName) => {
-      const badgeElement = document.createElement("span");
-      badgeElement.className =
-        "badge badge-sm h-fit rounded-lg border border-slate-600 bg-slate-700 py-1 font-medium text-slate-100";
-      badgeElement.textContent = playerName;
-      listDark.appendChild(badgeElement);
-    });
+    updateMatchPreviewDOM(
+      {
+        previewDate,
+        previewField,
+        badge,
+        lightTeam,
+        darkTeam,
+        listLight,
+        listDark,
+      },
+      model
+    );
 
     // 4. Mostrar Modal
     modal.showModal();
