@@ -42,7 +42,7 @@ const values = data.map((d) => d.points);
     Filler,
   } from "chart.js";
   import type { ChartConfiguration } from "chart.js";
-  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
+  import { getChartTheme, onThemeChange, CHART_FONT, createChartGradient } from "@/lib/ux/chartTheme";
 
   Chart.register(
     LineController,
@@ -80,11 +80,7 @@ const values = data.map((d) => d.points);
             fill: true,
             backgroundColor: (context) => {
               const { ctx, chartArea } = context.chart;
-              if (!chartArea) return withAlpha(theme.secondary, 0.15);
-              const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-              gradient.addColorStop(0, withAlpha(theme.secondary, 0.05));
-              gradient.addColorStop(1, withAlpha(theme.secondary, 0.4));
-              return gradient;
+              return createChartGradient(ctx, chartArea, theme.secondary);
             },
           },
         ],

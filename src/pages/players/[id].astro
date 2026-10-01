@@ -26,6 +26,7 @@ import { computeBestWorstMonth } from "@/lib/stats/temporal";
 import { computeSynergy } from "@/lib/stats/synergy";
 import { toOutcome } from "@/lib/stats/types";
 import type { Outcome, MatchOutcomeInput } from "@/lib/stats/types";
+import { getOutcomeConfig } from "@/lib/stats/outcomes";
 import StreakBadge from "@/components/features/stats/StreakBadge.astro";
 import FormGraph from "@/components/features/stats/FormGraph.astro";
 import ClutchMeter from "@/components/features/stats/ClutchMeter.astro";
@@ -197,11 +198,10 @@ const dominantFootLabel = player.preferred_foot
   : null;
 
 // Últimos 5 partidos
-type MatchOutcome = "W" | "L" | "D";
 interface RecentMatch {
   date: string;
   fieldName: string;
-  outcome: MatchOutcome;
+  outcome: Outcome;
 }
 
 const recentMatches: RecentMatch[] =
@@ -214,43 +214,12 @@ const recentMatches: RecentMatch[] =
         outcome: "L",
       };
 
-    let outcome: MatchOutcome = "L";
-    if (m.result === "draw") outcome = "D";
-    else if (m.result === mp.team) outcome = "W";
-
-    return { date: m.date, fieldName: m.fields?.name || "-", outcome };
+    return {
+      date: m.date,
+      fieldName: m.fields?.name || "-",
+      outcome: toOutcome(mp.team, m.result),
+    };
   }) || [];
-
-interface OutcomeConfig {
-  label: string;
-  color: string;
-  bg: string;
-  icon: string;
-}
-
-const outcomeConfigs: Record<MatchOutcome, OutcomeConfig> = {
-  W: {
-    label: "Victoria",
-    color: "text-success",
-    bg: "bg-success/10",
-    icon: "material-symbols:trophy",
-  },
-  L: {
-    label: "Derrota",
-    color: "text-error",
-    bg: "bg-error/10",
-    icon: "material-symbols:close",
-  },
-  D: {
-    label: "Empate",
-    color: "text-warning",
-    bg: "bg-warning/10",
-    icon: "material-symbols:equal",
-  },
-};
-
-const getOutcomeConfig = (outcome: MatchOutcome): OutcomeConfig =>
-  outcomeConfigs[outcome] || outcomeConfigs.L;
 
 const { bestPartner, nemesis } = calculateHeadToHead(
   id,
@@ -1138,7 +1107,7 @@ const jsonLd = {
     Filler,
   } from "chart.js";
   import type { ChartConfiguration } from "chart.js";
-  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
+  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT, createChartGradient } from "@/lib/ux/chartTheme";
 
   Chart.register(
     LineController,
@@ -1207,11 +1176,7 @@ const jsonLd = {
             borderColor: theme.secondary,
             backgroundColor: (context) => {
               const { ctx, chartArea } = context.chart;
-              if (!chartArea) return withAlpha(theme.secondary, 0.05);
-              const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-              gradient.addColorStop(0, withAlpha(theme.secondary, 0.05));
-              gradient.addColorStop(1, withAlpha(theme.secondary, 0.4));
-              return gradient;
+              return createChartGradient(ctx, chartArea, theme.secondary);
             },
             borderWidth: 3,
             tension: 0.4,
