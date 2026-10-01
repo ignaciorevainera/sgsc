@@ -1,0 +1,29 @@
+---
+interface Props {
+  name: "calendar-today" | "location-on" | "wb-sunny" | "dark-mode" | "play-circle";
+  size?: number | string;
+  class?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}
+
+const {
+  name,
+  size,
+  class: className = "",
+  "aria-hidden": ariaHidden = "true",
+} = Astro.props;
+
+const width = size;
+const height = size;
+---
+
+<svg
+  width={width}
+  height={height}
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  class={className}
+  aria-hidden={ariaHidden}
+>
+  <use href={`#icon-${name}`} />
+</svg>

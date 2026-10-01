@@ -10,6 +10,7 @@ import NavigationProgressBar from "@/components/features/ux/NavigationProgressBa
 import SearchCommandPalette from "@/components/features/ux/SearchCommandPalette.astro";
 import SkipLink from "@/components/features/ux/SkipLink.astro";
 import KeyboardShortcutsModal from "@/components/features/ux/KeyboardShortcutsModal.astro";
+import SvgSprites from "@/components/ui/SvgSprites.astro";
 import "@styles/accessibility.css";
 import "@styles/print.css";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
@@ -120,6 +121,7 @@ const mainWidthClass =
   </head>
 
   <body class="bg-base-300 flex min-h-dvh flex-col">
+    <SvgSprites />
     <NavigationProgressBar />
     <SkipLink />
     <Header />

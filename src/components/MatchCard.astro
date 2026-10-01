@@ -1,6 +1,6 @@
 ---
 import { formatDate } from "@/lib/utils/dateUtils";
-import { Icon } from "astro-icon/components";
+import SvgIcon from "@/components/ui/SvgIcon.astro";
 import PlayerBadge from "@/components/PlayerBadge.astro";
 import { splitMatchTeams } from "@/lib/utils/matchPlayerList";
 
@@ -21,8 +21,8 @@ const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams
     {/* Cabecera: Fecha y Cancha */}
     <div class="flex items-center justify-between text-xs sm:text-sm">
       <div class="flex items-center gap-1.5">
-        <Icon
-          name="material-symbols:calendar-today"
+        <SvgIcon
+          name="calendar-today"
           size={16}
           class="text-primary shrink-0"
           aria-hidden="true"
@@ -32,8 +32,8 @@ const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams
         >
       </div>
       <div class="flex flex-row-reverse items-center gap-1.5 overflow-hidden">
-        <Icon
-          name="material-symbols:location-on"
+        <SvgIcon
+          name="location-on"
           size={16}
           class="text-secondary shrink-0"
           aria-hidden="true"
@@ -82,8 +82,8 @@ const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams
             ))
           }
         </div>
-        <Icon
-          name="material-symbols:wb-sunny"
+        <SvgIcon
+          name="wb-sunny"
           class="pointer-events-none absolute -right-4 -bottom-4 h-20 w-20 rotate-12 text-slate-300/40"
           aria-hidden="true"
         />
@@ -104,8 +104,8 @@ const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams
             ))
           }
         </div>
-        <Icon
-          name="material-symbols:dark-mode"
+        <SvgIcon
+          name="dark-mode"
           class="pointer-events-none absolute -right-4 -bottom-4 h-20 w-20 -rotate-12 text-slate-700/50"
           aria-hidden="true"
         />
@@ -123,8 +123,8 @@ const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams
             class="btn btn-primary btn-sm rounded-xl font-bold uppercase"
             aria-label="Ver video del partido (se abre en nueva pestaña)"
           >
-            <Icon
-              name="material-symbols:play-circle"
+            <SvgIcon
+              name="play-circle"
               size={18}
               class="shrink-0 animate-pulse"
               aria-hidden="true"
