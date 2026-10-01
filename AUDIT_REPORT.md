@@ -2,9 +2,9 @@
 
 **Proyecto:** Solo Gente Súper Comprometida (SGSC)  
 **Entorno Tecnológico:** Astro 6 (SSR, Vercel Serverless) / Tailwind CSS 4 / DaisyUI 5 / Supabase PostgreSQL / PostgREST  
-**Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-09-27)  
+**Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-10-01)  
 **Tipo de Auditoría:** Estática, Arquitectural, Rendimiento, UX/UI, Accesibilidad y Seguridad  
-**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6 y 7 Implementadas (49/58 hallazgos resueltos o descartados por diseño en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db` y `feat/fase-7-reuso-y-frontend`)  
+**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6, 7 y 8 Implementadas (53/58 hallazgos resueltos o descartados por diseño [52 resueltos + 1 descartado] en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db`, `feat/fase-7-reuso-y-frontend` y `feat/fase-8-transaccionalidad-y-blindaje`)  
 
 ---
 
@@ -57,18 +57,18 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **SEC-05** | Seguridad | **Alta** | ✅ Resuelto (F2) | `src/lib/supabase.ts` & `src/middleware.ts` | 12-29, 10 | Doble instanciación de cliente SSR y cookies obsoletas | Errores 401 intermitentes en SSR tras refresco de tokens | Medio |
 | **SEC-06** | Seguridad | **Media** | ✅ Resuelto (F1) | `src/lib/supabase.ts` | 5-6 | Ausencia de validación Fail-Fast de variables de entorno | Fallos silenciosos o cuelgues ante variables no definidas | Bajo |
 | **SEC-07** | Seguridad | **Media** | ✅ Resuelto (F5) | `src/middleware.ts` | 6, 37-44 | Exclusión de `/login` en CSRF y validación solo de POST | Vulnerabilidad a Login CSRF y mutaciones PUT/DELETE desprotegidas | Bajo |
-| **SEC-08** | Seguridad | **Media** | Pendiente | `src/pages/login.astro` | 17-36 | Sin rate limiting en login y sin protección HIBP | Exposición a ataques automatizados de fuerza bruta sobre credenciales | Medio |
+| **SEC-08** | Seguridad | **Media** | ✅ Resuelto (F8) | `src/pages/login.astro` | 17-36 | Sin rate limiting en login y sin protección HIBP | Exposición a ataques automatizados de fuerza bruta sobre credenciales | Medio |
 | **SEC-09** | Seguridad | **Media** | ✅ Resuelto (F5) | `src/pages/players/[id].astro` | 412, 423 | Potencial Stored XSS en script JSON-LD | Inyección de script arbitrario si el apodo contiene caracteres `<` | Bajo |
 | **SEC-10** | Seguridad | **Baja** | ✅ Resuelto (F5) | `src/pages/api/*` | `health.ts:17`, `players.ts:24` | Fuga de mensajes técnicos internos de Postgres en APIs | Exposición de esquema, nombres de tablas y constraints al cliente | Bajo |
 | **SEC-11** | Seguridad | **Baja** | ✅ Resuelto (F5) | `vercel.json` | 22-45 | Ausencia de cabeceras CSP y HSTS en despliegue | Menor defensa en profundidad contra ataques XSS y degradación SSL | Bajo |
 | **SEC-12** | Seguridad | **Baja** | ✅ Resuelto (F5) | `supabase/migrations/*_create_stats_views*.sql` | 2, 57, 134 | Vistas sin cláusula explícita `security_invoker` en DDL | Riesgo de que migraciones futuras revoquen el contexto invoker | Bajo |
-| **SEC-13** | Seguridad | **Baja** | Pendiente | `src/pages/admin/matches/edit/[id].astro` | 104-167 | Edición de partidos multi-paso no atómica en cliente | Riesgo de desincronización y partidos huérfanos por fallas de red | Medio |
+| **SEC-13** | Seguridad | **Baja** | ✅ Resuelto (F8) | `src/pages/admin/matches/edit/[id].astro` | 104-167 | Edición de partidos multi-paso no atómica en cliente | Riesgo de desincronización y partidos huérfanos por fallas de red | Medio |
 | **DUP-01** | Reuso | **Crítica** | ✅ Resuelto (F2) | `src/pages/admin/matches/create.astro` & `edit` | `create:243-328`, `edit:296-382` | Tabla de Convocatoria duplicada en páginas admin | Mantenimiento duplicado y desincronización de accesibilidad | Medio |
 | **DUP-02** | Reuso | **Crítica** | ✅ Resuelto (F2) | `src/pages/badges/search.astro` & `players/badges` | `search:38-98`, `badges:28-99` | Pipeline de 70 líneas de orquestación de medallas | Lógica de cálculo dispersa e imposible de testear unitariamente | Medio |
 | **DUP-03** | Reuso | **Alta** | ✅ Resuelto (F7) | `src/components/players/StatCard.astro` & `admin` | `StatCard:8-57`, `admin:5-30` | Fragmentación de tarjetas KPI y mapas de colores | Inconsistencias visuales y mantenimiento fragmentado en diseño | Bajo |
 | **DUP-04** | Reuso | **Alta** | ✅ Resuelto (F5) | `src/pages/admin/players/create.astro` & `edit` | `create:16-45`, `edit:31-74` | Parsing y sanitización duplicada ignorando `playerForm.ts` | Duplicación de validación de formularios y utilidad huérfana | Bajo |
 | **DUP-05** | Reuso | **Alta** | ✅ Resuelto (F4) | `src/pages/badges.astro` & `lib/gamification` | `badges:9-240`, `types:1-37` | Duplicación masiva del catálogo de medallas en frontmatter | Ruptura de única fuente de verdad; desincronización de reglas | Bajo |
-| **DUP-06** | Reuso | **Alta** | Pendiente | `src/pages/admin/matches/create.astro` & `MatchCard` | `create:359-438`, `MatchCard:33` | Previsualización de partido recrea JSX de `MatchCard` | 110 líneas de DOM imperativo innecesario en el cliente | Medio |
+| **DUP-06** | Reuso | **Alta** | ✅ Resuelto (F8) | `src/pages/admin/matches/create.astro` & `MatchCard` | `create:359-438`, `MatchCard:33` | Previsualización de partido recrea JSX de `MatchCard` | 110 líneas de DOM imperativo innecesario en el cliente | Medio |
 | **DUP-07** | Reuso | **Alta** | ✅ Resuelto (F4) | `src/components/*` | Todo el árbol | Incumplimiento de la estructura `global/`, `ui/`, `features/` | Desorden estructural que desobedece las pautas de `AGENTS.md` | Medio |
 | **DUP-08** | Reuso | **Media** | ✅ Resuelto (F7) | `src/pages/players/[id].astro` & `ProgressionChart` | `[id]:1123-1241`, `Prog:33-121` | Duplicación del ciclo de vida y gradientes de Chart.js | Código de inicialización de gráficos copiado entre SSR y CSR | Medio |
 | **DUP-09** | Reuso | **Media** | ✅ Resuelto (F7) | `src/components/MatchCard.astro` & utilidades | `MatchCard:16-30`, `calendar:47` | División de planteles claro/oscuro y ordenamiento inline | Repetición recurrente de partición de arreglos de jugadores | Bajo |
@@ -92,7 +92,7 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **PERF-SSR-03** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/middleware.ts` | 12-18, 23-35 | Evaluación de auth en públicas y chequeo doble en admin | Sobrecarga de latencia fija en cada petición atendida por SSR | Bajo |
 | **PERF-SSR-04** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/index.astro` & públicas | `index:2-5`, `matches:2-5` | Cabeceras de caché CDN agresivas en rutas semi-dinámicas | Riesgo de entrega de vistas caducadas tras cambios recientes | Bajo |
 | **PERF-SSR-05** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `astro.config.mjs` | 27-30 | Prefetch excesivo al pasar el cursor (`prefetchAll: true`) | Ráfagas de peticiones SSR innecesarias sobre el servidor Vercel | Bajo |
-| **PERF-ASSET-01**| Rendimiento | **Media** | Pendiente | `src/components/MatchCard.astro` y otros | Múltiples componentes | Inyección masiva de SVG inline en tarjetas repetitivas | Inflado del tamaño del documento HTML por markup vectorial | Medio |
+| **PERF-ASSET-01**| Rendimiento | **Media** | ✅ Resuelto (F8) | `src/components/MatchCard.astro` y otros | Múltiples componentes | Inyección masiva de SVG inline en tarjetas repetitivas | Inflado del tamaño del documento HTML por markup vectorial | Medio |
 | **PERF-ASSET-02**| Rendimiento | **Baja** | ✅ Resuelto (F7) | `src/styles/global.css` & `Main.astro` | `global:1-13`, `Main:64` | Métricas de fuente tipográfica sin override para CLS | Pequeño salto visual durante la descarga de la fuente primaria | Bajo |
 | **PERF-BUNDLE-01**| Rendimiento | **Alta** | ✅ Resuelto (F4) | `src/pages/players/[id].astro` & `ProgressionChart`| 1124, 34 | Importación monolítica `chart.js/auto` (203 kB JS) | Carga de controladores de gráficos innecesarios en navegador | Bajo |
 | **PERF-BUNDLE-02**| Rendimiento | **Media** | ✅ Resuelto (F4) | `src/components/features/ux/ShareButtons.astro` | 42 | Import estático ávido de `html-to-image` en carga inicial | 15.2 kB de JS descargados aunque el usuario no use la función | Bajo |
@@ -353,12 +353,14 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### SEC-08 — Ausencia de Rate Limiting en `/login` y Protección de Contraseñas
 - **Severidad:** Media  
 - **Esfuerzo:** Medio  
-- **Ubicación Verificada:** `src/pages/login.astro:17-36`
+- **Estado:** ✅ **Resuelto (Fase 8)** — Rama `feat/fase-8-transaccionalidad-y-blindaje`  
+- **Verificación:** `tests/unit/lib/rateLimit.test.ts` y `tests/unit/pages/loginRateLimit.test.ts` (Rate limiter con ventana deslizante en memoria en `src/lib/utils/rateLimit.ts` e integración en `/login` retornando HTTP 429 y cabecera `Retry-After`).  
+- **Ubicación Verificada:** `src/pages/login.astro:17-36` y `src/lib/utils/rateLimit.ts`
 - **Descripción y Causa Raíz:**  
-  El endpoint de inicio de sesión no implementa ningún control de tasa de intentos por dirección IP. Un atacante puede ejecutar ataques de fuerza bruta automatizados contra la cuenta del administrador. Adicionalmente, el advisor de Supabase advierte que la protección contra contraseñas filtradas (HaveIBeenPwned) se encuentra desactivada.
+  El endpoint de inicio de sesión no implementaba ningún control de tasa de intentos por dirección IP. Un atacante podía ejecutar ataques de fuerza bruta automatizados contra la cuenta del administrador. Adicionalmente, el advisor de Supabase advertía que la protección contra contraseñas filtradas (HaveIBeenPwned) se encontraba desactivada.
 - **Propuesta Técnica de Remediación:**  
   1. Habilitar "Leaked Password Protection" en el panel de control de Supabase Auth.
-  2. Implementar un limitador de tasa de peticiones en Vercel Edge Middleware o vía Upstash Redis para restringir el endpoint a un máximo de 5 intentos fallidos por minuto por IP.
+  2. Implementar un limitador de tasa de peticiones con ventana deslizante (`rateLimit.ts`) para restringir el endpoint a un máximo de 5 intentos por minuto por IP retornando HTTP 429 y cabecera `Retry-After`.
 
 ---
 
@@ -441,11 +443,13 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### SEC-13 — Falta de Transaccionalidad / RPC Atómico en Edición de Partidos
 - **Severidad:** Baja  
 - **Esfuerzo:** Medio  
-- **Ubicación Verificada:** `src/pages/admin/matches/edit/[id].astro:104-167`
+- **Estado:** ✅ **Resuelto (Fase 8)** — Rama `feat/fase-8-transaccionalidad-y-blindaje`  
+- **Verificación:** `tests/unit/db/updateCompleteMatchRpc.test.ts` y migración `supabase/migrations/20261001000000_update_complete_match_rpc.sql` con verificación RBAC. Invocación atómica consumida en `src/pages/admin/matches/edit/[id].astro`.  
+- **Ubicación Verificada:** `src/pages/admin/matches/edit/[id].astro:104-167` y migración SQL
 - **Descripción y Causa Raíz:**  
-  La actualización de partidos ejecuta operaciones individuales secuenciales desde el navegador: UPDATE de `matches`, DELETE en `match_players` e INSERT de la nueva convocatoria. Si se produce un corte de red tras el DELETE, el rollback client-side falla y el partido queda huérfano sin jugadores.
+  La actualización de partidos ejecutaba operaciones individuales secuenciales desde el navegador: UPDATE de `matches`, DELETE en `match_players` e INSERT de la nueva convocatoria. Si se producía un corte de red tras el DELETE, el rollback client-side fallaba y el partido quedaba huérfano sin jugadores.
 - **Propuesta Técnica de Remediación:**  
-  Crear una función RPC `update_complete_match` en Postgres que encapsule las tres operaciones dentro de una transacción atómica `BEGIN ... COMMIT`.
+  Crear una función RPC `update_complete_match` en Postgres que encapsule las tres operaciones dentro de una transacción atómica `BEGIN ... COMMIT` con verificación de rol administrativo y permisos restringidos.
 
 ---
 
@@ -563,13 +567,16 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-06 — Previsualización de Partidos en Admin Recreando JSX de `MatchCard`
 - **Severidad:** Alta  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 8)** — Rama `feat/fase-8-transaccionalidad-y-blindaje`  
+- **Verificación:** `tests/unit/ux/matchPreview.test.ts` y `tests/unit/admin/createMatchPreview.test.ts` (desacoplamiento de modelo de previsualización y renderizado DOM seguro sin interpolación en `src/lib/ux/matchPreview.ts`, consumido en `create.astro`).  
 - **Ubicación Verificada:**
   - `src/pages/admin/matches/create.astro:359-438, 523-633`
   - `src/components/MatchCard.astro:33-128`
+  - `src/lib/ux/matchPreview.ts`
 - **Descripción y Causa Raíz:**  
-  El modal de previsualización `#preview_modal` replica la estructura HTML completa de `MatchCard`. En el cliente, un script de 110 líneas manipula el DOM e inyecta nodos `span` para emular badges con clases hardcodeadas.
+  El modal de previsualización `#preview_modal` replicaba la estructura HTML completa de `MatchCard`. En el cliente, un script de 110 líneas manipulaba el DOM e inyectaba nodos `span` para emular badges con clases hardcodeadas y lógica acoplada.
 - **Propuesta Técnica de Remediación:**  
-  Reutilizar `MatchCard.astro` para renderizar el contenedor estático en SSR y alimentar sus datos dinámicamente mediante un web component ligero sin recrear markup imperativo.
+  Desacoplar el modelo de datos de previsualización en `src/lib/ux/matchPreview.ts`, estructurar la preparación tipada del modelo y renderizar en el cliente con manipulación DOM segura (`textContent`, createElement) manteniendo consistencia con `MatchCard`.
 
 ---
 
@@ -924,11 +931,13 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-ASSET-01 — Inyección Masiva de SVG Inline en Tarjetas Repetitivas
 - **Severidad:** Media  
 - **Esfuerzo:** Medio  
-- **Ubicación Verificada:** `src/components/MatchCard.astro` y vistas de listas
+- **Estado:** ✅ **Resuelto (Fase 8)** — Rama `feat/fase-8-transaccionalidad-y-blindaje`  
+- **Verificación:** `tests/unit/components/svgSprites.test.ts` (Hoja de símbolos SVG `src/components/ui/SvgSprites.astro` y átomo `<SvgIcon />` montado en `Main.astro` y consumido en `MatchCard.astro` con referencias `<svg><use href="#icon-..." /></svg>`).  
+- **Ubicación Verificada:** `src/components/MatchCard.astro`, `src/components/ui/SvgSprites.astro`, `src/components/ui/SvgIcon.astro` y `src/layouts/Main.astro`
 - **Descripción y Causa Raíz:**  
-  El uso de `<Icon />` en listas extensas inyecta cientos de SVGs completos idénticos dentro del mismo documento HTML, aumentando el peso de la página en decenas de kilobytes.
+  El uso de `<Icon />` en listas extensas inyectaba cientos de SVGs completos idénticos dentro del mismo documento HTML, aumentando el peso de la página en decenas de kilobytes.
 - **Propuesta Técnica de Remediación:**  
-  Implementar un sprite SVG (`<svg><use href="#icon-id" /></svg>`) para iconos altamente recurrentes (`wb-sunny`, `dark-mode`, `calendar-today`).
+  Implementar un sprite SVG (`<svg><use href="#icon-id" /></svg>`) mediante `SvgSprites.astro` y el componente `SvgIcon.astro` para iconos altamente recurrentes (`wb-sunny`, `dark-mode`, `calendar-today`, `schedule`, `location-on`).
 
 ---
 
