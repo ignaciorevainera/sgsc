@@ -4,7 +4,7 @@
 **Entorno Tecnológico:** Astro 6 (SSR, Vercel Serverless) / Tailwind CSS 4 / DaisyUI 5 / Supabase PostgreSQL / PostgREST  
 **Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-09-27)  
 **Tipo de Auditoría:** Estática, Arquitectural, Rendimiento, UX/UI, Accesibilidad y Seguridad  
-**Estado:** En Progreso — Fases 1, 2, 3, 4, 5 y 6 Implementadas (41/58 hallazgos resueltos o descartados por diseño en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje` y `feat/fase-6-optimizacion-ssr-y-db`)  
+**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6 y 7 Implementadas (49/58 hallazgos resueltos o descartados por diseño en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db` y `feat/fase-7-reuso-y-frontend`)  
 
 ---
 
@@ -65,18 +65,18 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **SEC-13** | Seguridad | **Baja** | Pendiente | `src/pages/admin/matches/edit/[id].astro` | 104-167 | Edición de partidos multi-paso no atómica en cliente | Riesgo de desincronización y partidos huérfanos por fallas de red | Medio |
 | **DUP-01** | Reuso | **Crítica** | ✅ Resuelto (F2) | `src/pages/admin/matches/create.astro` & `edit` | `create:243-328`, `edit:296-382` | Tabla de Convocatoria duplicada en páginas admin | Mantenimiento duplicado y desincronización de accesibilidad | Medio |
 | **DUP-02** | Reuso | **Crítica** | ✅ Resuelto (F2) | `src/pages/badges/search.astro` & `players/badges` | `search:38-98`, `badges:28-99` | Pipeline de 70 líneas de orquestación de medallas | Lógica de cálculo dispersa e imposible de testear unitariamente | Medio |
-| **DUP-03** | Reuso | **Alta** | Pendiente | `src/components/players/StatCard.astro` & `admin` | `StatCard:8-57`, `admin:5-30` | Fragmentación de tarjetas KPI y mapas de colores | Inconsistencias visuales y mantenimiento fragmentado en diseño | Bajo |
+| **DUP-03** | Reuso | **Alta** | ✅ Resuelto (F7) | `src/components/players/StatCard.astro` & `admin` | `StatCard:8-57`, `admin:5-30` | Fragmentación de tarjetas KPI y mapas de colores | Inconsistencias visuales y mantenimiento fragmentado en diseño | Bajo |
 | **DUP-04** | Reuso | **Alta** | ✅ Resuelto (F5) | `src/pages/admin/players/create.astro` & `edit` | `create:16-45`, `edit:31-74` | Parsing y sanitización duplicada ignorando `playerForm.ts` | Duplicación de validación de formularios y utilidad huérfana | Bajo |
 | **DUP-05** | Reuso | **Alta** | ✅ Resuelto (F4) | `src/pages/badges.astro` & `lib/gamification` | `badges:9-240`, `types:1-37` | Duplicación masiva del catálogo de medallas en frontmatter | Ruptura de única fuente de verdad; desincronización de reglas | Bajo |
 | **DUP-06** | Reuso | **Alta** | Pendiente | `src/pages/admin/matches/create.astro` & `MatchCard` | `create:359-438`, `MatchCard:33` | Previsualización de partido recrea JSX de `MatchCard` | 110 líneas de DOM imperativo innecesario en el cliente | Medio |
 | **DUP-07** | Reuso | **Alta** | ✅ Resuelto (F4) | `src/components/*` | Todo el árbol | Incumplimiento de la estructura `global/`, `ui/`, `features/` | Desorden estructural que desobedece las pautas de `AGENTS.md` | Medio |
-| **DUP-08** | Reuso | **Media** | Pendiente | `src/pages/players/[id].astro` & `ProgressionChart` | `[id]:1123-1241`, `Prog:33-121` | Duplicación del ciclo de vida y gradientes de Chart.js | Código de inicialización de gráficos copiado entre SSR y CSR | Medio |
-| **DUP-09** | Reuso | **Media** | Pendiente | `src/components/MatchCard.astro` & utilidades | `MatchCard:16-30`, `calendar:47` | División de planteles claro/oscuro y ordenamiento inline | Repetición recurrente de partición de arreglos de jugadores | Bajo |
-| **DUP-10** | Reuso | **Media** | Pendiente | 8 archivos en `src/pages/` y `src/lib/` | Ver ficha DUP-10 | Desempaquetado manual de relaciones PostgREST (`[0]`) | Código repetitivo de protección de arreglos y tipado débil | Bajo |
-| **DUP-11** | Reuso | **Media** | Pendiente | `src/pages/players/[id].astro` & `src/lib/stats` | `[id]:196-249`, `types:1-15` | Redefinición local de tipos `Outcome` y estilos de badges | Tipos e interfaces redundantes fuera de la capa de dominio | Bajo |
+| **DUP-08** | Reuso | **Media** | ✅ Resuelto (F7) | `src/pages/players/[id].astro` & `ProgressionChart` | `[id]:1123-1241`, `Prog:33-121` | Duplicación del ciclo de vida y gradientes de Chart.js | Código de inicialización de gráficos copiado entre SSR y CSR | Medio |
+| **DUP-09** | Reuso | **Media** | ✅ Resuelto (F7) | `src/components/MatchCard.astro` & utilidades | `MatchCard:16-30`, `calendar:47` | División de planteles claro/oscuro y ordenamiento inline | Repetición recurrente de partición de arreglos de jugadores | Bajo |
+| **DUP-10** | Reuso | **Media** | ✅ Resuelto (F7) | 8 archivos en `src/pages/` y `src/lib/` | Ver ficha DUP-10 | Desempaquetado manual de relaciones PostgREST (`[0]`) | Código repetitivo de protección de arreglos y tipado débil | Bajo |
+| **DUP-11** | Reuso | **Media** | ✅ Resuelto (F7) | `src/pages/players/[id].astro` & `src/lib/stats` | `[id]:196-249`, `types:1-15` | Redefinición local de tipos `Outcome` y estilos de badges | Tipos e interfaces redundantes fuera de la capa de dominio | Bajo |
 | **DUP-12** | Reuso | **Media** | Pendiente | `src/pages/matches.astro` & `calendar.astro` | `matches:28-60`, `calendar:21` | Consulta relacional pesada y cálculo de temporadas duplicado | Doble consulta a base de datos y cálculo redundante de años | Bajo |
 | **DUP-13** | Reuso | **Baja** | ✅ Resuelto (F4) | `src/components/shared/PageHeader.astro` y otros | Totalidad de 4 archivos | Código inactivo / huérfano sin consumidores (`Dead Code`) | Ruido cognitivo en el repositorio y mantenimiento fantasma | Bajo |
-| **DUP-14** | Reuso | **Baja** | Pendiente | 10 archivos en `src/lib/` y `src/pages/` | Ver ficha DUP-14 | Reinvención recurrente de porcentajes con protección /0 | Multiplicación de micro-lógicas aritméticas básicas | Bajo |
+| **DUP-14** | Reuso | **Baja** | ✅ Resuelto (F7) | 10 archivos en `src/lib/` y `src/pages/` | Ver ficha DUP-14 | Reinvención recurrente de porcentajes con protección /0 | Multiplicación de micro-lógicas aritméticas básicas | Bajo |
 | **PERF-DB-01** | Rendimiento | **Crítica** | ✅ Resuelto (F2) | `src/pages/matches.astro` | 28-50, 64-85 | Ingesta no paginada y filtrado de partidos en memoria | Alto consumo de memoria en Vercel y truncamiento a 1000 filas | Medio |
 | **PERF-DB-02** | Rendimiento | **Alta** | ✅ Resuelto (F2) | `src/pages/hall-of-fame.astro` | 88-103, 110-171 | Combinatoria $O(K^2)$ en Node.js sobre todo el historial | Consumo intensivo de CPU en servidor serverless en cada petición | Medio |
 | **PERF-DB-03** | Rendimiento | **Alta** | ✅ Resuelto (F6) | `src/pages/players/[id].astro` | 55-100, 123-130 | Waterfall secuencial y escaneo de todos los jugadores | Latencia de red innecesaria (TTFB) y consumo de datos excesivo | Medio |
@@ -93,10 +93,10 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **PERF-SSR-04** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/index.astro` & públicas | `index:2-5`, `matches:2-5` | Cabeceras de caché CDN agresivas en rutas semi-dinámicas | Riesgo de entrega de vistas caducadas tras cambios recientes | Bajo |
 | **PERF-SSR-05** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `astro.config.mjs` | 27-30 | Prefetch excesivo al pasar el cursor (`prefetchAll: true`) | Ráfagas de peticiones SSR innecesarias sobre el servidor Vercel | Bajo |
 | **PERF-ASSET-01**| Rendimiento | **Media** | Pendiente | `src/components/MatchCard.astro` y otros | Múltiples componentes | Inyección masiva de SVG inline en tarjetas repetitivas | Inflado del tamaño del documento HTML por markup vectorial | Medio |
-| **PERF-ASSET-02**| Rendimiento | **Baja** | Pendiente | `src/styles/global.css` & `Main.astro` | `global:1-13`, `Main:64` | Métricas de fuente tipográfica sin override para CLS | Pequeño salto visual durante la descarga de la fuente primaria | Bajo |
+| **PERF-ASSET-02**| Rendimiento | **Baja** | ✅ Resuelto (F7) | `src/styles/global.css` & `Main.astro` | `global:1-13`, `Main:64` | Métricas de fuente tipográfica sin override para CLS | Pequeño salto visual durante la descarga de la fuente primaria | Bajo |
 | **PERF-BUNDLE-01**| Rendimiento | **Alta** | ✅ Resuelto (F4) | `src/pages/players/[id].astro` & `ProgressionChart`| 1124, 34 | Importación monolítica `chart.js/auto` (203 kB JS) | Carga de controladores de gráficos innecesarios en navegador | Bajo |
 | **PERF-BUNDLE-02**| Rendimiento | **Media** | ✅ Resuelto (F4) | `src/components/features/ux/ShareButtons.astro` | 42 | Import estático ávido de `html-to-image` en carga inicial | 15.2 kB de JS descargados aunque el usuario no use la función | Bajo |
-| **PERF-BUNDLE-03**| Rendimiento | **Media** | Pendiente | `src/pages/teams-builder.astro` | 188-518 | Script no empaquetado de 330 líneas con JSON serializado | Bloqueo de hidratación y mezcla de datos masivos en el HTML | Medio |
+| **PERF-BUNDLE-03**| Rendimiento | **Media** | ✅ Resuelto (F7) | `src/pages/teams-builder.astro` | 188-518 | Script no empaquetado de 330 líneas con JSON serializado | Bloqueo de hidratación y mezcla de datos masivos en el HTML | Medio |
 | **PERF-BUNDLE-04**| Rendimiento | **Baja** | ✅ Resuelto (F4) | `package.json` | 20, 22 | Paquetes de fuentes huérfanas en dependencias (`roboto-mono`) | Aumento innecesario del árbol de dependencias del proyecto | Bajo |
 | **UX-01** | UX / A11y | **Crítica** | ✅ Resuelto (F1) | `src/styles/accessibility.css` | 7 | Anillo de foco global roto por variable legacy `--p` | Navegación por teclado completamente sin indicador visual | Bajo |
 | **UX-02** | UX / A11y | **Crítica** | ✅ Resuelto (F1) | `src/pages/admin/matches/create.astro` & badges | 162, 189, 215, 28 | Foco invisible en radios y checks `sr-only` sin `:focus-within`| Selección a ciegas en creación de partidos para usuarios de teclado | Bajo |
@@ -506,6 +506,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-03 — Fragmentación de Tarjetas KPI (`StatCard`) y Mapas de Color
 - **Severidad:** Alta  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/components/statCard.test.ts` (átomo unificado `src/components/ui/StatCard.astro`, soporte de variantes `boxed` y `compact`, DaisyUI 5 tokens, delegación en componentes legacy).  
 - **Ubicación Verificada:**
   - `src/components/players/StatCard.astro:8-57`
   - `src/components/admin/StatCard.astro:5-30`
@@ -589,6 +591,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-08 — Duplicación del Ciclo de Vida y Gradientes de Chart.js
 - **Severidad:** Media  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/lib/ux/chartTheme.test.ts` (helper `createChartGradient` en `src/lib/ux/chartTheme.ts` consumido en `ProgressionChart.astro` y `players/[id].astro`).  
 - **Ubicación Verificada:**
   - `src/pages/players/[id].astro:1123-1241`
   - `src/components/features/gamification/ProgressionChart.astro:33-121`
@@ -602,6 +606,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-09 — Lógica de División de Equipos y Ordenamiento Repetida Inline
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/lib/splitMatchTeams.test.ts` (utilidad `splitMatchTeams` en `src/lib/utils/matchPlayerList.ts` consumida en `MatchCard.astro`).  
 - **Ubicación Verificada:**
   - `src/components/MatchCard.astro:16-30`
   - `src/lib/utils/calendarGraph.ts:47-54`
@@ -616,6 +622,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-10 — Desempaquetado Manual de Relaciones PostgREST (`[0]`) Repetido
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/lib/unwrapRelation.test.ts` (función genérica tipada `unwrapRelation` en `src/lib/supabase.ts` consumida en `colorStats.ts` y `headToHead.ts`).  
 - **Ubicación Verificada:** 8 archivos (`players/[id].astro:113`, `teams.astro:31`, `hall-of-fame.astro:117`, etc.)
 - **Descripción y Causa Raíz:**  
   El patrón ternario defensivo `Array.isArray(x) ? x[0] : x` se repite en múltiples módulos para normalizar respuestas relacionales de PostgREST.
@@ -627,6 +635,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-11 — Redefinición Local de Tipos `Outcome` y Estilos de Badges
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/lib/stats/outcomes.test.ts` (centralización de `OutcomeConfig` y `getOutcomeConfig` en `src/lib/stats/outcomes.ts` y consumo en `players/[id].astro` con `toOutcome`).  
 - **Ubicación Verificada:** `src/pages/players/[id].astro:196-249` y `src/lib/stats/types.ts:1-15`
 - **Descripción y Causa Raíz:**  
   `[id].astro` define localmente `type MatchOutcome = "W" | "L" | "D"` y la función `getOutcomeConfig` a pesar de existir `Outcome` y `toOutcome` en la biblioteca de estadísticas.
@@ -666,6 +676,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-14 — Reinvención Recurrente de Porcentajes con Protección de División por Cero
 - **Severidad:** Baja  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/lib/math.test.ts` (utilidad `calculatePercentage` con protección /0 en `src/lib/utils/math.ts` consumida en `futCard.ts` y `colorStats.ts`).  
 - **Ubicación Verificada:** 10 archivos en `src/lib/` y `src/pages/` (`futCard.ts:5`, `colorStats.ts:39`, etc.)
 - **Descripción y Causa Raíz:**  
   La expresión `total > 0 ? Math.round((wins / total) * 100) : 0` se escribe manualmente una y otra vez.
@@ -923,6 +935,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-ASSET-02 — Métricas de Fuente Tipográfica Sin Override para CLS
 - **Severidad:** Baja  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/styles/fontFallback.test.ts` (`@font-face` con métricas de fallback para Sora en `src/styles/global.css` e integración en `--font-sans`).  
 - **Ubicación Verificada:** `src/styles/global.css:1-13` y `src/layouts/Main.astro:64-70`
 - **Descripción y Causa Raíz:**  
   La fuente primaria `Sora` no cuenta con una declaración `@font-face` de respaldo con `size-adjust` y `ascent-override`, lo que puede generar saltos de maquetación (CLS) durante la carga inicial.
@@ -989,6 +1003,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-BUNDLE-03 — Script No Empaquetado de 330 Líneas con JSON Serializado
 - **Severidad:** Media  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 7)** - Rama `feat/fase-7-reuso-y-frontend`  
+- **Verificación:** `tests/unit/bundle/teamsBuilderClient.test.ts` (extracción a `src/lib/ux/teamsBuilderClient.ts`, script JSON `type="application/json"`, reutilización de `balanceTeams` y empaquetado Vite).  
 - **Ubicación Verificada:** `src/pages/teams-builder.astro:188-518`
 - **Descripción y Causa Raíz:**  
   Uso de `<script is:inline define:vars={{ playersData }}>` con 330+ líneas de lógica de balanceo de equipos en crudo y un JSON completo inyectado en el HTML, evitando la compresión y el cacheo del bundler.
