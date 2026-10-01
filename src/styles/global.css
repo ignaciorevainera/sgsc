@@ -8,8 +8,17 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+@font-face {
+  font-family: 'Sora Fallback';
+  src: local('Arial');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 102%;
+}
+
 @theme {
-  --font-sans: "Sora Variable", sans-serif;
+  --font-sans: "Sora Variable", "Sora Fallback", system-ui, sans-serif;
 }
 
 [role="button"] {
