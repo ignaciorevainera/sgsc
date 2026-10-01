@@ -4,6 +4,7 @@ import { Icon } from "astro-icon/components";
 import Alert from "@/components/shared/Alert.astro";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
+import { getClientIp, loginRateLimiter } from "@/lib/utils/rateLimit";
 
 const supabase = Astro.locals.supabase ?? createAstroSupabase(Astro);
 
@@ -18,6 +19,18 @@ if (Astro.url.searchParams.get("error") === "unauthorized") {
 }
 
 if (Astro.request.method === "POST") {
+  const ip = getClientIp(Astro.request);
+  const rateLimit = loginRateLimiter.check(ip);
+
+  if (!rateLimit.allowed) {
+    Astro.response.status = 429;
+    Astro.response.headers.set(
+      "Retry-After",
+      String(Math.ceil(rateLimit.resetMs / 1000))
+    );
+    errorMessage =
+      "Demasiados intentos de inicio de sesión. Por favor espera un momento antes de reintentar.";
+  } else {
   try {
     const formData = await Astro.request.formData();
     const email = formData.get("email")?.toString();
@@ -32,9 +45,11 @@ if (Astro.request.method === "POST") {
 
     if (error) throw new Error("Email o contraseña incorrectos.");
 
+    loginRateLimiter.reset(ip);
     return Astro.redirect("/admin");
   } catch (err: any) {
     errorMessage = err.message;
+  }
   }
 }
 ---
