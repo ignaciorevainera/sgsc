@@ -86,82 +86,22 @@ if (Astro.request.method === "POST") {
       return value;
     };
 
-    const newPlayers = [
-      ...light_players.map((key) => ({
-        match_id: id,
-        player_id: resolvePlayerId(key) as string,
-        team: "light",
-      })),
-      ...dark_players.map((key) => ({
-        match_id: id,
-        player_id: resolvePlayerId(key) as string,
-        team: "dark",
-      })),
-    ];
+    const lightPlayerIds = light_players.map((key) => String(resolvePlayerId(key)));
+    const darkPlayerIds = dark_players.map((key) => String(resolvePlayerId(key)));
 
-    // 3. Actualizar tabla MATCHES
-    const { error: matchUpdateError } = await supabase
-      .from("matches")
-      .update({
-        date,
-        field_id: selectedField.id,
-        result,
-        video_url: video_url || null,
-      })
-      .eq("id", id);
+    const { error: rpcError } = await supabase.rpc("update_complete_match", {
+      p_match_id: id,
+      p_date: date,
+      p_field_id: selectedField.id,
+      p_result: result,
+      p_light_players: lightPlayerIds,
+      p_dark_players: darkPlayerIds,
+      p_video_url: video_url || null,
+    });
 
-    if (matchUpdateError) {
+    if (rpcError) {
       throw new Error(
-        "No se pudo actualizar la información general del partido.",
-      );
-    }
-
-    // 4. Actualizar equipos (con rollback de mejor esfuerzo)
-    const originalAssignments =
-      match.match_players?.map((mp: any) => ({
-        match_id: id,
-        player_id: mp.player_id,
-        team: mp.team,
-      })) ?? [];
-
-    const { error: deleteError } = await supabase
-      .from("match_players")
-      .delete()
-      .eq("match_id", id);
-
-    if (deleteError) {
-      throw new Error(
-        "No se pudieron limpiar los equipos anteriores del partido.",
-      );
-    }
-
-    const { error: insertError } = await supabase
-      .from("match_players")
-      .insert(newPlayers);
-
-    if (insertError) {
-      // rollback: limpiar cualquier inserción parcial e intentar restaurar estado previo
-      const { error: cleanupError } = await supabase
-        .from("match_players")
-        .delete()
-        .eq("match_id", id);
-
-      let rollbackError = null;
-      if (originalAssignments.length > 0) {
-        const { error } = await supabase
-          .from("match_players")
-          .insert(originalAssignments);
-        rollbackError = error;
-      }
-
-      if (cleanupError || rollbackError) {
-        throw new Error(
-          "No se pudieron guardar los equipos y tampoco se pudo restaurar el estado anterior.",
-        );
-      }
-
-      throw new Error(
-        "No se pudieron guardar los equipos del partido. Se restauró el estado anterior.",
+        rpcError.message || "No se pudo actualizar el partido. Por favor, intenta más tarde.",
       );
     }
 

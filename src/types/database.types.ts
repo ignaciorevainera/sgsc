@@ -318,6 +318,18 @@ export type Database = {
         }
         Returns: string
       }
+      update_complete_match: {
+        Args: {
+          p_match_id: string
+          p_date: string
+          p_field_id: string
+          p_result: string
+          p_light_players: string[]
+          p_dark_players: string[]
+          p_video_url?: string | null
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
