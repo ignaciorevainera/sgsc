@@ -4,7 +4,7 @@
 **Entorno Tecnológico:** Astro 6 (SSR, Vercel Serverless) / Tailwind CSS 4 / DaisyUI 5 / Supabase PostgreSQL / PostgREST  
 **Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-10-01)  
 **Tipo de Auditoría:** Estática, Arquitectural, Rendimiento, UX/UI, Accesibilidad y Seguridad  
-**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6, 7 y 8 Implementadas (53/58 hallazgos resueltos o descartados por diseño [52 resueltos + 1 descartado] en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db`, `feat/fase-7-reuso-y-frontend` y `feat/fase-8-transaccionalidad-y-blindaje`)  
+**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6, 7, 8 y 9 Implementadas (55/58 hallazgos resueltos o descartados por diseño [54 resueltos + 1 descartado] en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db`, `feat/fase-7-reuso-y-frontend`, `feat/fase-8-transaccionalidad-y-blindaje` y `feat/fase-9-calendario-y-optimizacion`)  
 
 ---
 
@@ -74,7 +74,7 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **DUP-09** | Reuso | **Media** | ✅ Resuelto (F7) | `src/components/MatchCard.astro` & utilidades | `MatchCard:16-30`, `calendar:47` | División de planteles claro/oscuro y ordenamiento inline | Repetición recurrente de partición de arreglos de jugadores | Bajo |
 | **DUP-10** | Reuso | **Media** | ✅ Resuelto (F7) | 8 archivos en `src/pages/` y `src/lib/` | Ver ficha DUP-10 | Desempaquetado manual de relaciones PostgREST (`[0]`) | Código repetitivo de protección de arreglos y tipado débil | Bajo |
 | **DUP-11** | Reuso | **Media** | ✅ Resuelto (F7) | `src/pages/players/[id].astro` & `src/lib/stats` | `[id]:196-249`, `types:1-15` | Redefinición local de tipos `Outcome` y estilos de badges | Tipos e interfaces redundantes fuera de la capa de dominio | Bajo |
-| **DUP-12** | Reuso | **Media** | Pendiente | `src/pages/matches.astro` & `calendar.astro` | `matches:28-60`, `calendar:21` | Consulta relacional pesada y cálculo de temporadas duplicado | Doble consulta a base de datos y cálculo redundante de años | Bajo |
+| **DUP-12** | Reuso | **Media** | ✅ Resuelto (F9) | `src/pages/matches.astro` & `calendar.astro` | `matches:28-60`, `calendar:21` | Consulta relacional pesada y cálculo de temporadas duplicado | Doble consulta a base de datos y cálculo redundante de años | Bajo |
 | **DUP-13** | Reuso | **Baja** | ✅ Resuelto (F4) | `src/components/shared/PageHeader.astro` y otros | Totalidad de 4 archivos | Código inactivo / huérfano sin consumidores (`Dead Code`) | Ruido cognitivo en el repositorio y mantenimiento fantasma | Bajo |
 | **DUP-14** | Reuso | **Baja** | ✅ Resuelto (F7) | 10 archivos en `src/lib/` y `src/pages/` | Ver ficha DUP-14 | Reinvención recurrente de porcentajes con protección /0 | Multiplicación de micro-lógicas aritméticas básicas | Bajo |
 | **PERF-DB-01** | Rendimiento | **Crítica** | ✅ Resuelto (F2) | `src/pages/matches.astro` | 28-50, 64-85 | Ingesta no paginada y filtrado de partidos en memoria | Alto consumo de memoria en Vercel y truncamiento a 1000 filas | Medio |
@@ -88,7 +88,7 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **PERF-DB-09** | Rendimiento | **Alta** | ✅ Resuelto (F2) | `supabase/migrations/20260822231446*.sql` | Archivo de migración | Ausencia de índices en claves foráneas y fechas de partidos | Búsquedas secuenciales en Postgres en uniones y filtros frecuentes | Bajo |
 | **PERF-DB-10** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `src/types/database.types.ts` & `AGENTS.md` | 163-181, 274-286 | Vistas SQL precalculadas no consumidas en código | Código SQL mantenido en base de datos sin aprovechamiento | Bajo |
 | **PERF-SSR-01** | Rendimiento | **Baja** | ❌ Descartado por Diseño | `src/pages/badges.astro`, `404.astro`, `500.astro` | `badges:1-361`, `404:1-45` | Ejecución Serverless en páginas estáticas sin `prerender` | Incompatible con SSR Auth: `Header.astro` requiere `Astro.locals.session` para renderizar navbar autenticada | Bajo |
-| **PERF-SSR-02** | Rendimiento | **Alta** | Pendiente | `src/pages/calendar.astro` | 105-132 | DOM masivo por renderizado oculto de todos los partidos | Sobrecarga de transferencia HTML y parsing pesado en cliente | Medio |
+| **PERF-SSR-02** | Rendimiento | **Alta** | ✅ Resuelto (F9) | `src/pages/calendar.astro` | 105-132 | DOM masivo por renderizado oculto de todos los partidos | Sobrecarga de transferencia HTML y parsing pesado en cliente | Medio |
 | **PERF-SSR-03** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/middleware.ts` | 12-18, 23-35 | Evaluación de auth en públicas y chequeo doble en admin | Sobrecarga de latencia fija en cada petición atendida por SSR | Bajo |
 | **PERF-SSR-04** | Rendimiento | **Media** | ✅ Resuelto (F6) | `src/pages/index.astro` & públicas | `index:2-5`, `matches:2-5` | Cabeceras de caché CDN agresivas en rutas semi-dinámicas | Riesgo de entrega de vistas caducadas tras cambios recientes | Bajo |
 | **PERF-SSR-05** | Rendimiento | **Baja** | ✅ Resuelto (F6) | `astro.config.mjs` | 27-30 | Prefetch excesivo al pasar el cursor (`prefetchAll: true`) | Ráfagas de peticiones SSR innecesarias sobre el servidor Vercel | Bajo |
@@ -655,13 +655,15 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### DUP-12 — Consulta Relacional Pesada y Cálculo de Temporadas Duplicado
 - **Severidad:** Media  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase 9)** — Rama `feat/fase-9-calendario-y-optimizacion`  
+- **Verificación:** `tests/unit/lib/matchesQuery.test.ts` (utilidad `extractAvailableYears` en `src/lib/utils/matchesQuery.ts` consumida en `matches.astro` y `calendar.astro`).  
 - **Ubicación Verificada:**
   - `src/pages/matches.astro:28-60`
   - `src/pages/calendar.astro:21-47`
 - **Descripción y Causa Raíz:**  
-  Ambas páginas ejecutan la misma consulta relacional completa a `matches` y recorren todas las fechas para calcular el listado ordenado de años disponibles (`allYears`).
+  Ambas páginas ejecutaban la misma consulta relacional completa a `matches` y recorrían todas las fechas para calcular el listado ordenado de años disponibles (`allYears`).
 - **Propuesta Técnica de Remediación:**  
-  Reutilizar una función de consulta optimizada o extraer los años desde `view_totals_yearly`.
+  Extraer y reutilizar `extractAvailableYears` en `src/lib/utils/matchesQuery.ts`.
 
 ---
 
@@ -881,11 +883,13 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### PERF-SSR-02 — DOM Masivo por Renderizado Oculto de Todos los Partidos en `calendar.astro`
 - **Severidad:** Alta  
 - **Esfuerzo:** Medio  
+- **Estado:** ✅ **Resuelto (Fase 9)** — Rama `feat/fase-9-calendario-y-optimizacion`  
+- **Verificación:** `tests/unit/pages/calendarPerf.test.ts` (filtrado por rango de fechas `.gte("date", ...).lte("date", ...)` en `src/pages/calendar.astro`, eliminación del renderizado oculto multi-año y `applyEdgeCache(Astro)`).  
 - **Ubicación Verificada:** `src/pages/calendar.astro:105-132`
 - **Descripción y Causa Raíz:**  
-  Para cada partido histórico de todos los años registrados, renderiza componentes `<MatchCard />` completos dentro de contenedores `<div class="hidden">`, inflando el HTML inicial y demorando el parsing en dispositivos móviles.
+  Para cada partido histórico de todos los años registrados, renderizaba componentes `<MatchCard />` completos dentro de contenedores `<div class="hidden">`, inflando el HTML inicial y demorando el parsing en dispositivos móviles.
 - **Propuesta Técnica de Remediación:**  
-  Renderizar únicamente el año activo o cargar los detalles de partidos bajo demanda vía endpoint `/api/matches`.
+  Renderizar únicamente el año activo consultado mediante rango de fechas en la base de datos y eliminando la redundancia de DOM.
 
 ---
 
@@ -1310,6 +1314,11 @@ Para facilitar una toma de decisiones eficiente durante las fases de implementac
 - [x] **Unificar fuente de verdad del catálogo de medallas (DUP-05):** Catálogo unificado desde `@/lib/gamification` en SSR en commit `0decc10`.
 - [x] **Depuración de código muerto y dependencias no utilizadas (DUP-13, PERF-BUNDLE-04):** Desinstaladas fuentes huérfanas y eliminados `PageHeader.astro` y `Skeleton.astro` en commit `388ca69`.
 - [x] **Realineación con la convención de carpetas de `AGENTS.md` (DUP-07):** Reubicados `Header.astro` y `Footer.astro` en `src/components/global/` en commit `3a43582`.
+
+### Fase 9: Calendario, Rango de Fechas y Reuso de Consultas [COMPLETADA]
+*Objetivo:* Optimizar la transferencia HTML y la carga de datos en la vista de calendario y unificar el cálculo de temporadas.
+- [x] **Reuso de cálculo de temporadas y consulta de partidos (DUP-12):** Utilidad `extractAvailableYears` en `src/lib/utils/matchesQuery.ts` reutilizada en `matches.astro` y `calendar.astro`.
+- [x] **Optimización de rendering y filtrado por rango de fechas en vista de calendario (PERF-SSR-02):** Filtrado por fecha `.gte("date", ...).lte("date", ...)` en `calendar.astro`, eliminación de HTML oculto redundante y aplicación de `applyEdgeCache(Astro)`.
 
 ---
 
