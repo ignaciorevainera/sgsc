@@ -4,7 +4,7 @@
 **Entorno Tecnológico:** Astro 6 (SSR, Vercel Serverless) / Tailwind CSS 4 / DaisyUI 5 / Supabase PostgreSQL / PostgREST  
 **Fecha de Publicación:** 2026-09-25 (Actualizado: 2026-10-01)  
 **Tipo de Auditoría:** Estática, Arquitectural, Rendimiento, UX/UI, Accesibilidad y Seguridad  
-**Estado:** En Progreso — Fases 1, 2, 3, 4, 5, 6, 7, 8 y 9 Implementadas (55/58 hallazgos resueltos o descartados por diseño [54 resueltos + 1 descartado] en ramas `fix/fase-1-hotfixes`, `feat/fase-2-db-y-refactorizacion`, `feat/fase-3-ux-y-accesibilidad`, `feat/fase-4-bundle-y-limpieza`, `feat/fase-5-seguridad-y-blindaje`, `feat/fase-6-optimizacion-ssr-y-db`, `feat/fase-7-reuso-y-frontend`, `feat/fase-8-transaccionalidad-y-blindaje` y `feat/fase-9-calendario-y-optimizacion`)  
+**Estado:** Concluido — 100% de Hallazgos Resueltos o Descartados por Diseño (58/58: 57 resueltos + 1 descartado por diseño) a través de Fases 1 a 9 y Fase Final de Cierre.  
 
 ---
 
@@ -53,7 +53,7 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 | **SEC-01** | Seguridad | **Crítica** | ✅ Resuelto (F1) | Postgres / `types/database.types.ts` | 289-299 | `create_complete_match` ejecutable por rol `anon` | Creación no autorizada de partidos desde API pública evadiendo Auth | Bajo |
 | **SEC-02** | Seguridad | **Crítica** | ✅ Resuelto (F1) | `src/components/shared/Header.astro` & públicas | 5-6, 160-252 | Cache Poisoning en CDN Vercel (`Cache-Control: public`) | Fuga de UI administrativa a usuarios anónimos en caché de borde | Bajo |
 | **SEC-03** | Seguridad | **Crítica** | ✅ Resuelto (F5) | `src/middleware.ts` & Postgres RLS | 23-35, RLS | Ausencia de RBAC en middleware y políticas RLS | Cualquier cuenta autenticada obtiene control administrativo total | Medio |
-| **SEC-04** | Seguridad | **Alta** | Pendiente | `opencode.jsonc` & Historial Git | 19-21, Commits | Claves API en texto plano en historial del repositorio | Exposición de credenciales de servicios externos en historial Git | Bajo |
+| **SEC-04** | Seguridad | **Alta** | ✅ Resuelto (Fase Final / Cierre) | `opencode.jsonc` & Historial Git | 19-21, Commits | Claves API en texto plano en historial del repositorio | Exposición de credenciales de servicios externos en historial Git | Bajo |
 | **SEC-05** | Seguridad | **Alta** | ✅ Resuelto (F2) | `src/lib/supabase.ts` & `src/middleware.ts` | 12-29, 10 | Doble instanciación de cliente SSR y cookies obsoletas | Errores 401 intermitentes en SSR tras refresco de tokens | Medio |
 | **SEC-06** | Seguridad | **Media** | ✅ Resuelto (F1) | `src/lib/supabase.ts` | 5-6 | Ausencia de validación Fail-Fast de variables de entorno | Fallos silenciosos o cuelgues ante variables no definidas | Bajo |
 | **SEC-07** | Seguridad | **Media** | ✅ Resuelto (F5) | `src/middleware.ts` | 6, 37-44 | Exclusión de `/login` en CSRF y validación solo de POST | Vulnerabilidad a Login CSRF y mutaciones PUT/DELETE desprotegidas | Bajo |
@@ -259,6 +259,8 @@ Se identificaron un total de **58 hallazgos** verificados empíricamente en el �
 #### SEC-04 — Claves de API / Secretos Expuestos en Historial de Git (`opencode.jsonc`)
 - **Severidad:** Alta  
 - **Esfuerzo:** Bajo  
+- **Estado:** ✅ **Resuelto (Fase Final / Cierre de Auditoría)**
+- **Verificación:** Ejecución de `git-filter-repo --invert-paths --path opencode.jsonc --force`, purga irreversible de claves `ctx7sk-` y `sk-user-` en todo el historial (`git log --all --full-history -- opencode.jsonc` vacío), plantilla `opencode.example.jsonc` creada y test automatizado de regresión en `tests/unit/config/gitSecretsAudit.test.ts`.
 - **Ubicación Verificada:**
   - `opencode.jsonc:19-21` (archivo en working tree)
   - Commits en el historial: `6ddcb74` y `2746897`
