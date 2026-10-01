@@ -8,6 +8,7 @@ import type { MatchFilters } from "@/lib/ux/types";
 import {
   applyMatchFiltersToQuery,
   calculatePaginationRange,
+  extractAvailableYears,
 } from "@/lib/utils/matchesQuery";
 import Alert from "@/components/shared/Alert.astro";
 import EmptyState from "@/components/features/ux/EmptyState.astro";
@@ -37,9 +38,7 @@ const [{ data: fieldsList }, { data: yearlyTotalsData }] = await Promise.all([
     .order("year", { ascending: false }),
 ]);
 
-const allYears = (yearlyTotalsData ?? [])
-  .map((r) => (r.year !== null ? String(r.year) : null))
-  .filter((y): y is string => y !== null);
+const allYears = extractAvailableYears(yearlyTotalsData).map(String);
 
 let paginatedMatches: any[] = [];
 let totalMatches = 0;

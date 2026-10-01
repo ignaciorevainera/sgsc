@@ -40,3 +40,12 @@ export function applyMatchFiltersToQuery<T>(query: T & any, filters: MatchFilter
 
   return q;
 }
+
+export function extractAvailableYears(
+  yearlyTotals: { year: number | null }[] | null | undefined
+): number[] {
+  return (yearlyTotals ?? [])
+    .map((r) => r.year)
+    .filter((y): y is number => y !== null && !isNaN(y))
+    .sort((a, b) => b - a);
+}

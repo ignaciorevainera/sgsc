@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { applyMatchFiltersToQuery, calculatePaginationRange } from "../../../src/lib/utils/matchesQuery";
+import { applyMatchFiltersToQuery, calculatePaginationRange, extractAvailableYears } from "../../../src/lib/utils/matchesQuery";
 
 describe("matchesQuery helper", () => {
   it("calculates zero-indexed pagination range correctly", () => {
@@ -76,5 +76,23 @@ describe("matchesQuery helper", () => {
     });
 
     expect(mockQueryWithout.or).toHaveBeenCalledWith("video_url.is.null,video_url.eq.''");
+  });
+
+  describe("extractAvailableYears", () => {
+    it("extracts and sorts unique non-null years descending", () => {
+      const input = [{ year: 2023 }, { year: 2025 }, { year: 2024 }];
+      expect(extractAvailableYears(input)).toEqual([2025, 2024, 2023]);
+    });
+
+    it("handles null, undefined, or empty array input gracefully", () => {
+      expect(extractAvailableYears(null)).toEqual([]);
+      expect(extractAvailableYears(undefined)).toEqual([]);
+      expect(extractAvailableYears([])).toEqual([]);
+    });
+
+    it("filters out null or invalid year entries", () => {
+      const input = [{ year: 2024 }, { year: null }, { year: NaN }];
+      expect(extractAvailableYears(input)).toEqual([2024]);
+    });
   });
 });
