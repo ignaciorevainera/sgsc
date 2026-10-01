@@ -1,12 +1,9 @@
 ---
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
-);
-
 import { createAstroSupabase } from "@/lib/supabase";
+import { applyEdgeCache } from "@/lib/utils/cache";
 import { buildGraphData, getYearStats } from "@/lib/utils/calendarGraph";
-import { getCurrentYear, getYearFromDate } from "@/lib/utils/dateUtils";
+import { getCurrentYear } from "@/lib/utils/dateUtils";
+import { extractAvailableYears } from "@/lib/utils/matchesQuery";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
 import ContributionGraph from "@/components/features/calendar/ContributionGraph.astro";
@@ -14,10 +11,31 @@ import YearStats from "@/components/features/calendar/YearStats.astro";
 import GraphLegend from "@/components/features/calendar/GraphLegend.astro";
 import MatchCard from "@/components/MatchCard.astro";
 import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import { Icon } from "astro-icon/components";
+
+applyEdgeCache(Astro);
 
 const supabase = createAstroSupabase(Astro);
 
-const { data: matches, error } = await supabase
+const { data: yearlyTotals, error: totalsError } = await supabase
+  .from("view_totals_yearly")
+  .select("year")
+  .order("year", { ascending: false });
+
+const years = extractAvailableYears(yearlyTotals);
+const availableYears = years.length > 0 ? years : [getCurrentYear()];
+
+const rawYear = Astro.url.searchParams.get("year");
+const parsedYear = rawYear ? parseInt(rawYear, 10) : NaN;
+const selectedYear = !isNaN(parsedYear) && availableYears.includes(parsedYear)
+  ? parsedYear
+  : availableYears[0];
+
+const yearIndex = availableYears.indexOf(selectedYear);
+const prevYear = yearIndex < availableYears.length - 1 ? availableYears[yearIndex + 1] : null;
+const nextYear = yearIndex > 0 ? availableYears[yearIndex - 1] : null;
+
+const { data: matches, error: matchesError } = await supabase
   .from("matches")
   .select(`
     id,
@@ -31,35 +49,18 @@ const { data: matches, error } = await supabase
       players (nickname)
     )
   `)
+  .gte("date", `${selectedYear}-01-01`)
+  .lte("date", `${selectedYear}-12-31`)
   .order("date", { ascending: false });
 
-const allMatches = matches || [];
+const error = totalsError || matchesError;
+const yearMatches = matches || [];
 
-const allYears = [
-  ...new Set(
-    allMatches
-      .map((m) => getYearFromDate(m.date))
-      .filter((y): y is number => y !== null)
-  ),
-].sort((a, b) => b - a);
-
-const urlYear = Astro.url.searchParams.get("year");
-const parsedYear = urlYear ? parseInt(urlYear, 10) : NaN;
-const selectedYear = !isNaN(parsedYear)
-  ? parsedYear
-  : (allYears[0] ?? getCurrentYear());
-
-const yearsToDisplay = allYears.length > 0 ? allYears : [selectedYear];
-
-const weeks = buildGraphData(allMatches, selectedYear);
-const stats = getYearStats(allMatches, selectedYear);
-
-const yearMatches = allMatches.filter((m) =>
-  m.date?.startsWith(String(selectedYear))
-);
+const weeks = buildGraphData(yearMatches, selectedYear);
+const stats = getYearStats(yearMatches, selectedYear);
 ---
 
-<Main title="Calendario | SGSC">
+<Main title="Calendario | SGSC" contentWidth="admin">
   <Title
     title="Calendario de Partidos"
     subtitle="Visualizá la actividad del club a lo largo del año."
@@ -75,44 +76,77 @@ const yearMatches = allMatches.filter((m) =>
     !error && (
       <>
         <div class="mb-6 flex items-center gap-3">
-          <label
-            for="calendar-year"
-            class="text-base-content/60 text-sm font-bold uppercase"
-          >
-            Año
-          </label>
-          <select
-            id="calendar-year"
-            class="select select-sm rounded-xl"
-            aria-label="Seleccionar año"
-          >
-            {yearsToDisplay.map((y) => (
-              <option value={y} selected={y === selectedYear}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div class="card bg-base-100 border-base-200 rounded-xl border p-4 shadow-md sm:p-6">
-          <ContributionGraph weeks={weeks} year={selectedYear} />
-
-          <div class="mt-4 flex flex-col gap-4">
-            <GraphLegend />
-            <YearStats stats={stats} year={selectedYear} />
+          <div class="join border-base-200 bg-base-100 border rounded-xl shadow-xs">
+            {prevYear ? (
+              <a
+                href={`/calendar?year=${prevYear}`}
+                class="btn btn-ghost btn-sm btn-square join-item"
+                aria-label="Año anterior"
+                title="Año anterior"
+              >
+                <Icon name="material-symbols:chevron-left" size={20} aria-hidden="true" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-square join-item disabled:bg-transparent disabled:opacity-30 disabled:pointer-events-none"
+                disabled
+                aria-label="Año anterior"
+                title="Año anterior"
+              >
+                <Icon name="material-symbols:chevron-left" size={20} aria-hidden="true" />
+              </button>
+            )}
+            <div
+              id="current-year-display"
+              class="join-item flex items-center px-5 font-black text-base-content text-base sm:text-lg tabular-nums"
+            >
+              {selectedYear}
+            </div>
+            {nextYear ? (
+              <a
+                href={`/calendar?year=${nextYear}`}
+                class="btn btn-ghost btn-sm btn-square join-item"
+                aria-label="Año siguiente"
+                title="Año siguiente"
+              >
+                <Icon name="material-symbols:chevron-right" size={20} aria-hidden="true" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-square join-item disabled:bg-transparent disabled:opacity-30 disabled:pointer-events-none"
+                disabled
+                aria-label="Año siguiente"
+                title="Año siguiente"
+              >
+                <Icon name="material-symbols:chevron-right" size={20} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
-        <div id="match-detail" class="mt-6 hidden">
-          <h2 class="text-base-content/60 mb-3 text-sm font-bold uppercase">
-            Detalle del partido
-          </h2>
-          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {yearMatches.map((match: any) => (
-              <div class="hidden" data-match-detail={match.id}>
-                <MatchCard match={match} />
-              </div>
-            ))}
+        <div data-year-section={selectedYear}>
+          <div class="card bg-base-100 border-base-200 rounded-xl border p-4 shadow-md sm:p-6">
+            <ContributionGraph weeks={weeks} year={selectedYear} />
+
+            <div class="mt-4 flex flex-col gap-4">
+              <GraphLegend />
+              <YearStats stats={stats} year={selectedYear} />
+            </div>
+          </div>
+
+          <div id="match-detail-panel" data-match-detail-panel={selectedYear} class="mt-6 hidden">
+            <h2 class="text-base-content/60 mb-3 text-sm font-bold uppercase">
+              Detalle del partido
+            </h2>
+            <div id="match-detail" class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {yearMatches.map((match: any) => (
+                <div class="hidden" data-match-detail={match.id}>
+                  <MatchCard match={match} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </>
@@ -122,30 +156,15 @@ const yearMatches = allMatches.filter((m) =>
 
 <script>
   function setupCalendar() {
-    const yearSelect = document.getElementById(
-      "calendar-year"
-    ) as HTMLSelectElement | null;
-    if (yearSelect) {
-      yearSelect.addEventListener("change", () => {
-        const url = new URL(window.location.href);
-        url.searchParams.set("year", yearSelect.value);
-        window.location.href = url.toString();
-      });
-    }
+    const detailPanel = document.getElementById("match-detail-panel");
+    if (!detailPanel) return;
 
-    const detailPanel = document.getElementById("match-detail");
-    const graphButtons = document.querySelectorAll<HTMLButtonElement>(
-      "button[data-has-match='true']"
-    );
-
-    graphButtons.forEach((btn) => {
+    document.querySelectorAll<HTMLButtonElement>("button[data-has-match='true']").forEach((btn) => {
       btn.addEventListener("click", () => {
         const matchId = btn.dataset.matchId;
-        if (!matchId || !detailPanel) return;
+        if (!matchId) return;
 
-        const target = detailPanel.querySelector(
-          `[data-match-detail="${matchId}"]`
-        );
+        const target = detailPanel.querySelector(`[data-match-detail="${matchId}"]`);
         if (!target) return;
 
         const isCurrentlyOpen =
