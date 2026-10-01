@@ -2,6 +2,7 @@
 import { formatDate } from "@/lib/utils/dateUtils";
 import { Icon } from "astro-icon/components";
 import PlayerBadge from "@/components/PlayerBadge.astro";
+import { splitMatchTeams } from "@/lib/utils/matchPlayerList";
 
 const { match } = Astro.props;
 
@@ -12,22 +13,7 @@ const isLightWinner = match.result === "light";
 const isDarkWinner = match.result === "dark";
 const isDraw = match.result === "draw";
 
-// Filtramos y ordenamos los equipos
-const lightTeam =
-  match.match_players?.filter((mp: any) => mp.team === "light") || [];
-const darkTeam =
-  match.match_players?.filter((mp: any) => mp.team === "dark") || [];
-
-const sortedLightTeam = [...lightTeam].sort((a: any, b: any) =>
-  (a.players?.nickname || "")
-    .toLowerCase()
-    .localeCompare((b.players?.nickname || "").toLowerCase()),
-);
-const sortedDarkTeam = [...darkTeam].sort((a: any, b: any) =>
-  (a.players?.nickname || "")
-    .toLowerCase()
-    .localeCompare((b.players?.nickname || "").toLowerCase()),
-);
+const { lightTeam: sortedLightTeam, darkTeam: sortedDarkTeam } = splitMatchTeams(match.match_players);
 ---
 
 <div class="card bg-base-100 border-base-200 rounded-xl border shadow-md">

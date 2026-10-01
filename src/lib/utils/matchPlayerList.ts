@@ -35,3 +35,31 @@ export function mergePlayers(existing: MatchPlayer[], fresh: MatchPlayer[]): { m
   const merged = sortPlayers([...existing, ...added]);
   return { merged, added: sortPlayers(added) };
 }
+
+export interface MatchPlayerEntry {
+  team: string;
+  players?: { nickname?: string | null; is_guest?: boolean | null } | null;
+  [key: string]: any;
+}
+
+export function splitMatchTeams<T extends MatchPlayerEntry>(
+  matchPlayers: T[] | null | undefined,
+): { lightTeam: T[]; darkTeam: T[] } {
+  const list = matchPlayers ?? [];
+  const lightTeam = list
+    .filter((mp) => mp.team === "light")
+    .sort((a, b) => {
+      const nickA = a.players?.nickname ?? "";
+      const nickB = b.players?.nickname ?? "";
+      return nickA.localeCompare(nickB, "es", { sensitivity: "base" });
+    });
+  const darkTeam = list
+    .filter((mp) => mp.team === "dark")
+    .sort((a, b) => {
+      const nickA = a.players?.nickname ?? "";
+      const nickB = b.players?.nickname ?? "";
+      return nickA.localeCompare(nickB, "es", { sensitivity: "base" });
+    });
+  return { lightTeam, darkTeam };
+}
+
