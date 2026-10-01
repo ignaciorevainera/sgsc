@@ -17,5 +17,9 @@ export default {
     include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
     clearMocks: true,
     restoreMocks: true,
+    env: {
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_KEY: "anon-key",
+    },
   },
 };

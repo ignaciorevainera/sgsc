@@ -1,3 +1,6 @@
+import { unwrapRelation } from "@/lib/supabase";
+import { calculatePercentage } from "@/lib/utils/math";
+
 export interface TeamColorStats {
   played: number;
   wins: number;
@@ -14,9 +17,9 @@ export function computeColorStats(
   };
 
   entries.forEach((entry) => {
-    const matchData = Array.isArray(entry.match)
-      ? (entry.match as { result: string }[])[0]
-      : (entry.match as { result: string } | null);
+    const matchData = unwrapRelation(
+      entry.match as { result: string } | { result: string }[],
+    );
 
     if (!matchData?.result) return;
 
@@ -35,17 +38,14 @@ export function computeColorStats(
     }
   });
 
-  const getWinRate = (wins: number, played: number): number =>
-    played > 0 ? Math.round((wins / played) * 100) : 0;
-
   return {
     light: {
       ...colorStats.light,
-      winRate: getWinRate(colorStats.light.wins, colorStats.light.played),
+      winRate: calculatePercentage(colorStats.light.wins, colorStats.light.played),
     },
     dark: {
       ...colorStats.dark,
-      winRate: getWinRate(colorStats.dark.wins, colorStats.dark.played),
+      winRate: calculatePercentage(colorStats.dark.wins, colorStats.dark.played),
     },
   };
 }

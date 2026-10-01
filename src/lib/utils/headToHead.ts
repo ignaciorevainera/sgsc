@@ -1,3 +1,5 @@
+import { unwrapRelation } from "@/lib/supabase";
+
 export interface PartnerResult {
   id: string;
   nickname: string;
@@ -36,9 +38,9 @@ export function calculateHeadToHead(
 
     const isTeammate = entry.team === myEntry.team;
 
-    const myMatch = Array.isArray(myEntry.match)
-      ? (myEntry.match as { result: string }[])[0]
-      : (myEntry.match as { result: string } | null);
+    const myMatch = unwrapRelation(
+      myEntry.match as { result: string } | { result: string }[],
+    );
     const matchResult = myMatch?.result;
 
     if (!matchResult) return;
@@ -49,9 +51,7 @@ export function calculateHeadToHead(
     const statsMap = isTeammate ? partnerStats : rivalStats;
 
     if (!statsMap.has(entry.player_id)) {
-      const playerData = Array.isArray(entry.player)
-        ? entry.player[0]
-        : entry.player;
+      const playerData = unwrapRelation(entry.player);
       const playerNickname = playerData?.nickname;
 
       statsMap.set(entry.player_id, {
