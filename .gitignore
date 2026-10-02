@@ -34,6 +34,8 @@ dev-log.txt
 # local opencode config (secrets)
 opencode.jsonc
 
+mcp_config.json
+
 # macOS-specific files
 .DS_Store
 
