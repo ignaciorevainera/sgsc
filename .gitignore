@@ -18,7 +18,7 @@ test-results/
 playwright-report/
 
 # local agent tooling & skills
-.agents/skills/
+.agents/
 skills-lock.json
 .superpowers/
 .playwright-mcp/

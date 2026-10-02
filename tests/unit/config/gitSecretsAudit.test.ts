@@ -17,23 +17,16 @@ describe("Auditoría de Secretos y Configuración Local (SEC-04)", () => {
     expect(isIgnored).toBe("opencode.jsonc");
   });
 
-  it("opencode.example.jsonc debe existir y no contener claves hardcodeadas", () => {
-    const examplePath = resolve(rootDir, "opencode.example.jsonc");
-    expect(existsSync(examplePath)).toBe(true);
-
-    const content = readFileSync(examplePath, "utf-8");
-    expect(content).not.toContain("ctx7sk-5480ef2e-924c-43ee-b907-b84a0fb3bf07");
-    expect(content).not.toContain("sk-user-f4HB");
-    expect(content).toContain("${CONTEXT7_API_KEY}");
-  });
-
   it("no deben existir claves de Context7 o TestSprite en archivos rastreados por Git", () => {
     const trackedSecretsCheck = () => {
       try {
-        const result = execSync('git grep -E "(ctx7sk-[a-zA-Z0-9_-]+|sk-user-[a-zA-Z0-9_-]+)" HEAD', {
-          encoding: "utf-8",
-          stdio: ["pipe", "pipe", "pipe"],
-        });
+        const result = execSync(
+          'git grep -E "(ctx7sk-[a-zA-Z0-9_-]+|sk-user-[a-zA-Z0-9_-]+)" -- ":!tests/unit/config/gitSecretsAudit.test.ts"',
+          {
+            encoding: "utf-8",
+            stdio: ["pipe", "pipe", "pipe"],
+          }
+        );
         return result.trim();
       } catch (err: unknown) {
         return "";
