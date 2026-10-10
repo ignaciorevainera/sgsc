@@ -10,28 +10,85 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
-      fields: {
+      audit_logs: {
         Row: {
-          city: string
-          created_at: string | null
+          action: string
+          changed_fields: string[] | null
+          created_at: string
           id: string
-          name: string
+          new_data: Json | null
+          old_data: Json | null
+          parent_entity_id: string | null
+          parent_entity_type: string | null
+          record_id: string
+          table_name: string
+          user_email: string | null
+          user_id: string | null
         }
         Insert: {
-          city: string
-          created_at?: string | null
+          action: string
+          changed_fields?: string[] | null
+          created_at?: string
           id?: string
-          name: string
+          new_data?: Json | null
+          old_data?: Json | null
+          parent_entity_id?: string | null
+          parent_entity_type?: string | null
+          record_id: string
+          table_name: string
+          user_email?: string | null
+          user_id?: string | null
         }
         Update: {
+          action?: string
+          changed_fields?: string[] | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          parent_entity_id?: string | null
+          parent_entity_type?: string | null
+          record_id?: string
+          table_name?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      fields: {
+        Row: {
+          address: string | null
+          city: string
+          created_at: string | null
+          google_maps_url: string | null
+          id: string
+          name: string
+          phone: string | null
+          surface: string | null
+        }
+        Insert: {
+          address?: string | null
+          city: string
+          created_at?: string | null
+          google_maps_url?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          surface?: string | null
+        }
+        Update: {
+          address?: string | null
           city?: string
           created_at?: string | null
+          google_maps_url?: string | null
           id?: string
           name?: string
+          phone?: string | null
+          surface?: string | null
         }
         Relationships: []
       }
@@ -75,6 +132,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
           },
         ]
       }
@@ -160,6 +231,104 @@ export type Database = {
       }
     }
     Views: {
+      view_field_dominance: {
+        Row: {
+          field_id: string | null
+          home_field: boolean | null
+          matches_at_field: number | null
+          player_id: string | null
+          win_rate: number | null
+          wins: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "matches_field_id_fkey"
+            columns: ["field_id"]
+            isOneToOne: false
+            referencedRelation: "fields"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      view_head_to_head: {
+        Row: {
+          a_win_rate: number | null
+          a_wins: number | null
+          b_wins: number | null
+          draws: number | null
+          last_5_outcomes: string[] | null
+          matches_against: number | null
+          matches_together: number | null
+          player_a_id: string | null
+          player_b_id: string | null
+          shared_teams: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_a_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_b_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_a_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_b_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_a_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_b_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
+        ]
+      }
       view_match_outcomes: {
         Row: {
           date: string | null
@@ -176,6 +345,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
           },
         ]
       }
@@ -203,6 +386,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
           },
         ]
       }
@@ -233,6 +430,20 @@ export type Database = {
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
         ]
       }
       view_player_streaks: {
@@ -245,29 +456,12 @@ export type Database = {
         }
         Relationships: []
       }
-      view_head_to_head: {
+      view_player_team_loyalty: {
         Row: {
-          a_win_rate: number | null
-          a_wins: number | null
-          b_wins: number | null
-          draws: number | null
-          last_5_outcomes: string[] | null
-          matches_against: number | null
-          matches_together: number | null
-          player_a_id: string | null
-          player_b_id: string | null
-          shared_teams: number | null
-        }
-        Relationships: []
-      }
-      view_field_dominance: {
-        Row: {
-          field_id: string | null
-          home_field: boolean | null
-          matches_at_field: number | null
+          count: number | null
+          nickname: string | null
           player_id: string | null
-          win_rate: number | null
-          wins: number | null
+          team: string | null
         }
         Relationships: []
       }
@@ -282,7 +476,50 @@ export type Database = {
           win_rate: number | null
           wins: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_streaks"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "match_players_player_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "view_player_team_loyalty"
+            referencedColumns: ["player_id"]
+          },
+        ]
       }
       view_totals_global: {
         Row: {
@@ -294,15 +531,6 @@ export type Database = {
         Row: {
           total_matches: number | null
           year: number | null
-        }
-        Relationships: []
-      }
-      view_player_team_loyalty: {
-        Row: {
-          count: number | null
-          nickname: string | null
-          player_id: string | null
-          team: string | null
         }
         Relationships: []
       }
@@ -320,13 +548,13 @@ export type Database = {
       }
       update_complete_match: {
         Args: {
-          p_match_id: string
+          p_dark_players: string[]
           p_date: string
           p_field_id: string
-          p_result: string
           p_light_players: string[]
-          p_dark_players: string[]
-          p_video_url?: string | null
+          p_match_id: string
+          p_result: string
+          p_video_url?: string
         }
         Returns: undefined
       }
@@ -348,12 +576,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -377,11 +605,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -402,11 +630,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -427,11 +655,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -444,11 +672,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

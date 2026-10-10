@@ -1,0 +1,92 @@
+---
+import { Icon } from "astro-icon/components";
+import type { AuditLogEntry } from "@/types/audit";
+import {
+  formatAuditDate,
+  getActionMeta,
+  getTableMeta,
+  getEntityDisplay,
+} from "@/lib/utils/auditDiff";
+
+interface Props {
+  entries: AuditLogEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="card bg-base-100 border border-base-200 rounded-2xl shadow-sm p-5">
+  <div class="flex items-center justify-between border-b border-base-200 pb-3 mb-4">
+    <div class="flex items-center gap-2.5">
+      <div class="p-2 rounded-xl bg-primary/10 text-primary">
+        <Icon name="material-symbols:history" class="w-5 h-5" />
+      </div>
+      <div>
+        <h3 class="font-bold text-base text-base-content leading-tight">Últimos Cambios</h3>
+        <p class="text-xs text-base-content/60">Auditoría reciente de la plataforma</p>
+      </div>
+    </div>
+    <a
+      href="/admin/audit"
+      class="btn btn-ghost btn-xs text-primary gap-1 font-semibold hover:bg-primary/10"
+    >
+      <span>Ver historial</span>
+      <Icon name="material-symbols:arrow-forward" class="w-3.5 h-3.5" />
+    </a>
+  </div>
+
+  {entries.length === 0 ? (
+    <div class="text-center py-6 text-base-content/50 text-xs">
+      No hay actividad registrada recientemente.
+    </div>
+  ) : (
+    <div class="space-y-3">
+      {entries.map((entry) => {
+        const tableMeta = getTableMeta(entry.table_name);
+        const actionMeta = getActionMeta(entry.action);
+        const entityTitle = getEntityDisplay(
+          entry.table_name,
+          entry.record_id,
+          (entry.new_data ?? entry.old_data) as Record<string, any>,
+        );
+        const dateStr = formatAuditDate(entry.created_at);
+
+        return (
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-base-200/40 hover:bg-base-200/70 transition-colors">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class={`badge ${actionMeta.badgeClass} badge-xs p-1 text-white shrink-0`}>
+                <Icon name={actionMeta.icon} class="w-2.5 h-2.5" />
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-base-content truncate">
+                    {entityTitle}
+                  </span>
+                  <span class={`badge ${tableMeta.badgeClass} badge-xs text-white`}>
+                    {tableMeta.label}
+                  </span>
+                </div>
+                <div class="text-[11px] text-base-content/50 truncate">
+                  {entry.user_email || "Usuario del Sistema"}
+                </div>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-base-content/60 shrink-0 text-right">
+              {dateStr}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  <div class="mt-4 pt-3 border-t border-base-200 text-center">
+    <a
+      href="/admin/audit"
+      class="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+    >
+      <span>Explorar registros completos con comparativa de cambios</span>
+      <Icon name="material-symbols:arrow-forward" class="w-3.5 h-3.5" />
+    </a>
+  </div>
+</div>

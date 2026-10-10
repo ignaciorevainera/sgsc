@@ -1,0 +1,113 @@
+---
+import { Icon } from "astro-icon/components";
+import type { AuditLogEntry } from "@/types/audit";
+import {
+  computeFieldDiffs,
+  formatAuditDate,
+  getActionMeta,
+  getTableMeta,
+  getEntityDisplay,
+} from "@/lib/utils/auditDiff";
+
+interface Props {
+  entry: AuditLogEntry;
+}
+
+const { entry } = Astro.props;
+
+const tableMeta = getTableMeta(entry.table_name);
+const actionMeta = getActionMeta(entry.action);
+const entityTitle = getEntityDisplay(
+  entry.table_name,
+  entry.record_id,
+  (entry.new_data ?? entry.old_data) as Record<string, any>,
+);
+const formattedDate = formatAuditDate(entry.created_at);
+const diffs = computeFieldDiffs(
+  entry.old_data as Record<string, any>,
+  entry.new_data as Record<string, any>,
+  entry.changed_fields,
+);
+---
+
+<li>
+  <div class="timeline-start font-mono text-xs text-base-content/70 whitespace-nowrap">
+    {formattedDate}
+  </div>
+
+  <div class="timeline-middle">
+    <div class={`badge badge-sm ${actionMeta.badgeClass} p-1 text-white shadow-xs`}>
+      <Icon name={actionMeta.icon} class="w-3.5 h-3.5" />
+    </div>
+  </div>
+
+  <div class="timeline-end timeline-box w-full max-w-3xl bg-base-200/50 border border-base-300 rounded-box p-4 shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300/60 pb-2">
+      <div class="flex items-center gap-2">
+        <span class={`badge ${tableMeta.badgeClass} badge-sm font-semibold text-white`}>
+          <Icon name={tableMeta.icon} class="w-3 h-3 mr-1 inline" />
+          {tableMeta.label}
+        </span>
+        <span class="font-bold text-sm text-base-content">{entityTitle}</span>
+      </div>
+      <span class={`badge ${actionMeta.badgeClass} badge-sm uppercase font-semibold text-white`}>
+        {actionMeta.label}
+      </span>
+    </div>
+
+    <div class="text-xs text-base-content/60 mt-1.5 flex items-center gap-1.5">
+      <Icon name="material-symbols:account-circle" class="w-4 h-4 text-base-content/50" />
+      <span>{entry.user_email || "Usuario del Sistema"}</span>
+    </div>
+
+    {entry.action === "UPDATE" && (
+      <div class="mt-3">
+        {diffs.length > 0 ? (
+          <div class="space-y-1.5 bg-base-100/60 p-2.5 rounded-lg border border-base-300/40">
+            {diffs.map((diff) => (
+              <div class="text-xs flex flex-wrap items-center gap-1.5 font-mono">
+                <span class="font-sans font-medium text-base-content/80 bg-base-300/60 px-1.5 py-0.5 rounded text-[11px]">
+                  {diff.label}:
+                </span>
+                <span class="line-through text-error opacity-80 decoration-error/50">
+                  {diff.oldValue}
+                </span>
+                <Icon name="material-symbols:arrow-forward" class="w-3 h-3 text-base-content/40 inline" />
+                <span class="text-success font-semibold">
+                  {diff.newValue}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="text-xs text-base-content/60 italic py-1">
+            Modificación guardada sin cambios de atributos detectados.
+          </div>
+        )}
+      </div>
+    )}
+
+    {entry.action === "INSERT" && (
+      <div class="mt-3 text-xs text-success font-medium flex items-center gap-1.5 bg-success/10 p-2 rounded-lg border border-success/20">
+        <Icon name="material-symbols:check-circle" class="w-4 h-4 text-success" />
+        <span>Registro creado con éxito en la plataforma.</span>
+      </div>
+    )}
+
+    {entry.action === "DELETE" && (
+      <div class="mt-3 text-xs text-error font-medium flex items-center gap-1.5 bg-error/10 p-2 rounded-lg border border-error/20">
+        <Icon name="material-symbols:delete-forever" class="w-4 h-4 text-error" />
+        <span>Registro eliminado permanentemente del sistema.</span>
+      </div>
+    )}
+
+    <details class="collapse collapse-arrow bg-base-100/70 border border-base-300/40 rounded-box mt-3 text-xs">
+      <summary class="collapse-title py-1 px-3 min-h-0 text-xs text-base-content/60 font-mono">
+        Ver datos técnicos (JSON)
+      </summary>
+      <div class="collapse-content px-3 pb-3 pt-0">
+        <pre class="bg-base-300/50 p-2.5 rounded-lg text-[11px] font-mono overflow-x-auto max-h-48 text-base-content/80">{JSON.stringify({ old: entry.old_data, new: entry.new_data }, null, 2)}</pre>
+      </div>
+    </details>
+  </div>
+</li>

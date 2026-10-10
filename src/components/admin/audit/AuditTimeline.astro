@@ -1,0 +1,25 @@
+---
+import EmptyState from "@/components/features/ux/EmptyState.astro";
+import AuditTimelineItem from "./AuditTimelineItem.astro";
+import type { AuditLogEntry } from "@/types/audit";
+
+interface Props {
+  entries: AuditLogEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+{entries.length === 0 ? (
+  <EmptyState
+    icon="material-symbols:history"
+    title="No hay registros de auditoría"
+    description="No se encontraron cambios registrados que coincidan con los filtros seleccionados."
+  />
+) : (
+  <ul class="timeline timeline-vertical timeline-compact timeline-snap-icon w-full">
+    {entries.map((entry) => (
+      <AuditTimelineItem entry={entry} />
+    ))}
+  </ul>
+)}

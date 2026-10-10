@@ -1,5 +1,6 @@
 ---
 import ActionCard from "@/components/admin/ActionCard.astro";
+import AuditRecentWidget from "@/components/admin/audit/AuditRecentWidget.astro";
 import Main from "@/layouts/Main.astro";
 import SectionTitle from "@/components/shared/SectionTitle.astro";
 import StatCard from "@/components/admin/StatCard.astro";
@@ -12,6 +13,8 @@ const [
   { count: matchCount },
   { count: regularPlayerCount },
   { count: guestPlayerCount },
+  { count: fieldCount },
+  { data: recentAuditLogs },
 ] = await Promise.all([
   supabase.from("matches").select("id", { count: "exact", head: true }),
   supabase
@@ -24,13 +27,21 @@ const [
     .select("id", { count: "exact", head: true })
     .eq("is_active", true)
     .eq("is_guest", true),
+  supabase.from("fields").select("id", { count: "exact", head: true }),
+  supabase
+    .from("audit_logs")
+    .select(
+      "id, created_at, user_id, user_email, table_name, record_id, action, old_data, new_data, changed_fields",
+    )
+    .order("created_at", { ascending: false })
+    .limit(5),
 ]);
 ---
 
 <Main title="Panel de Administración" contentWidth="admin">
   <Title title="Panel de Control" subtitle="Panel de Administración" />
   <div>
-    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6">
+    <div class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
       <StatCard
         icon="material-symbols:sports-soccer"
         value={matchCount || 0}
@@ -40,19 +51,25 @@ const [
       <StatCard
         icon="material-symbols:groups"
         value={regularPlayerCount || 0}
-        label="Jugadores Habituales"
+        label="Habituales"
         color="secondary"
       />
       <StatCard
         icon="material-symbols:person-add"
         value={guestPlayerCount || 0}
-        label="Jugadores Invitados"
+        label="Invitados"
         color="accent"
+      />
+      <StatCard
+        icon="material-symbols:stadium"
+        value={fieldCount || 0}
+        label="Canchas"
+        color="info"
       />
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-      <div class="space-y-4 lg:space-y-6">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <div class="space-y-4">
         <SectionTitle> Gestión de Partidos </SectionTitle>
 
         <div class="flex flex-col gap-4">
@@ -73,7 +90,7 @@ const [
         </div>
       </div>
 
-      <div class="space-y-4 lg:space-y-6">
+      <div class="space-y-4">
         <SectionTitle> Gestión de Plantel </SectionTitle>
 
         <div class="flex flex-col gap-4">
@@ -92,6 +109,48 @@ const [
             color="info"
           />
         </div>
+      </div>
+
+      <div class="space-y-4">
+        <SectionTitle> Gestión de Canchas </SectionTitle>
+
+        <div class="flex flex-col gap-4">
+          <ActionCard
+            href="/admin/fields/create"
+            icon="material-symbols:add-location-alt"
+            title="Nueva Cancha"
+            description="Agregar sede o predio"
+            color="success"
+          />
+          <ActionCard
+            href="/admin/fields"
+            icon="material-symbols:stadium"
+            title="Gestionar Canchas"
+            description="Editar sedes y ubicaciones"
+            color="primary"
+          />
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <SectionTitle> Control y Auditoría </SectionTitle>
+
+        <div class="flex flex-col gap-4">
+          <ActionCard
+            href="/admin/audit"
+            icon="material-symbols:history"
+            title="Registro de Cambios"
+            description="Historial detallado y diffs"
+            color="warning"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <SectionTitle> Registro de Actividad y Auditoría </SectionTitle>
+      <div class="mt-4">
+        <AuditRecentWidget entries={(recentAuditLogs ?? []) as any} />
       </div>
     </div>
   </div>
