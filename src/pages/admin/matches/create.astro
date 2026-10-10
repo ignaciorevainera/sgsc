@@ -381,115 +381,119 @@ if (Astro.request.method === "POST") {
 <script>
   import { buildMatchPreview, updateMatchPreviewDOM } from "@/lib/ux/matchPreview";
 
-  // LÓGICA CLIENT-SIDE PARA EL PREVIEW
-  const btnPreview = document.getElementById(
-    "btnPreview",
-  ) as HTMLButtonElement | null;
-  const btnConfirm = document.getElementById(
-    "btnConfirm",
-  ) as HTMLButtonElement | null;
-  const modal = document.getElementById(
-    "preview_modal",
-  ) as HTMLDialogElement | null;
-  const form = document.getElementById("matchForm") as HTMLFormElement | null;
+  function setupMatchCreate() {
+    const btnPreview = document.getElementById(
+      "btnPreview",
+    ) as HTMLButtonElement | null;
+    const btnConfirm = document.getElementById(
+      "btnConfirm",
+    ) as HTMLButtonElement | null;
+    const modal = document.getElementById(
+      "preview_modal",
+    ) as HTMLDialogElement | null;
+    const form = document.getElementById("matchForm") as HTMLFormElement | null;
 
-  btnPreview?.addEventListener("click", () => {
-    // 1. Validar campos básicos
-    const dateInput = document.getElementById(
-      "inputDate",
-    ) as HTMLInputElement | null;
-    const fieldSelect = document.getElementById(
-      "inputField",
-    ) as HTMLSelectElement | null;
-    const resultInput = document.querySelector(
-      'input[name="result"]:checked',
-    ) as HTMLInputElement | null;
+    btnPreview?.addEventListener("click", () => {
+      // 1. Validar campos básicos
+      const dateInput = document.getElementById(
+        "inputDate",
+      ) as HTMLInputElement | null;
+      const fieldSelect = document.getElementById(
+        "inputField",
+      ) as HTMLSelectElement | null;
+      const resultInput = document.querySelector(
+        'input[name="result"]:checked',
+      ) as HTMLInputElement | null;
 
-    const date = dateInput?.value ?? "";
-    const fieldName =
-      fieldSelect?.options[fieldSelect.selectedIndex]?.dataset.name;
+      const date = dateInput?.value ?? "";
+      const fieldName =
+        fieldSelect?.options[fieldSelect.selectedIndex]?.dataset.name;
 
-    if (!date || !fieldName || !resultInput) {
-      alert("Por favor completa fecha, cancha y resultado.");
-      return;
-    }
+      if (!date || !fieldName || !resultInput) {
+        alert("Por favor completa fecha, cancha y resultado.");
+        return;
+      }
 
-    // 2. Recolectar Jugadores
-    const lightPlayers: string[] = [];
-    const darkPlayers: string[] = [];
+      // 2. Recolectar Jugadores
+      const lightPlayers: string[] = [];
+      const darkPlayers: string[] = [];
 
-    // Buscamos todos los inputs "checked" que sean de jugadores
-    document
-      .querySelectorAll<HTMLInputElement>(".player-selector:checked")
-      .forEach((input) => {
-        const nickname = input.dataset.nickname;
-        if (!nickname) return;
-        if (input.value === "light") lightPlayers.push(nickname);
-        if (input.value === "dark") darkPlayers.push(nickname);
+      // Buscamos todos los inputs "checked" que sean de jugadores
+      document
+        .querySelectorAll<HTMLInputElement>(".player-selector:checked")
+        .forEach((input) => {
+          const nickname = input.dataset.nickname;
+          if (!nickname) return;
+          if (input.value === "light") lightPlayers.push(nickname);
+          if (input.value === "dark") darkPlayers.push(nickname);
+        });
+
+      if (lightPlayers.length === 0 || darkPlayers.length === 0) {
+        alert("Debes seleccionar jugadores para ambos equipos.");
+        return;
+      }
+
+      // 3. Llenar el Modal
+      const previewDate = document.getElementById("previewDate");
+      const previewField = document.getElementById("previewField");
+      const badge = document.getElementById(
+        "previewResultBadge",
+      ) as HTMLSpanElement | null;
+      const lightTeam = document.getElementById("previewLightTeam");
+      const darkTeam = document.getElementById("previewDarkTeam");
+      const listLight = document.getElementById("previewLightList");
+      const listDark = document.getElementById("previewDarkList");
+
+      if (
+        !previewDate ||
+        !previewField ||
+        !badge ||
+        !lightTeam ||
+        !darkTeam ||
+        !listLight ||
+        !listDark ||
+        !modal
+      ) {
+        alert(
+          "No se pudo abrir la previsualización. Recarga la página e intenta nuevamente.",
+        );
+        return;
+      }
+
+      const model = buildMatchPreview({
+        date,
+        fieldName,
+        result: resultInput.value as "light" | "dark" | "draw",
+        lightPlayers,
+        darkPlayers,
       });
 
-    if (lightPlayers.length === 0 || darkPlayers.length === 0) {
-      alert("Debes seleccionar jugadores para ambos equipos.");
-      return;
-    }
-
-    // 3. Llenar el Modal
-    const previewDate = document.getElementById("previewDate");
-    const previewField = document.getElementById("previewField");
-    const badge = document.getElementById(
-      "previewResultBadge",
-    ) as HTMLSpanElement | null;
-    const lightTeam = document.getElementById("previewLightTeam");
-    const darkTeam = document.getElementById("previewDarkTeam");
-    const listLight = document.getElementById("previewLightList");
-    const listDark = document.getElementById("previewDarkList");
-
-    if (
-      !previewDate ||
-      !previewField ||
-      !badge ||
-      !lightTeam ||
-      !darkTeam ||
-      !listLight ||
-      !listDark ||
-      !modal
-    ) {
-      alert(
-        "No se pudo abrir la previsualización. Recarga la página e intenta nuevamente.",
+      updateMatchPreviewDOM(
+        {
+          previewDate,
+          previewField,
+          badge,
+          lightTeam,
+          darkTeam,
+          listLight,
+          listDark,
+        },
+        model
       );
-      return;
-    }
 
-    const model = buildMatchPreview({
-      date,
-      fieldName,
-      result: resultVal,
-      lightPlayers,
-      darkPlayers,
+      // 4. Mostrar Modal
+      modal.showModal();
     });
 
-    updateMatchPreviewDOM(
-      {
-        previewDate,
-        previewField,
-        badge,
-        lightTeam,
-        darkTeam,
-        listLight,
-        listDark,
-      },
-      model
-    );
+    btnConfirm?.addEventListener("click", () => {
+      if (!form || btnConfirm.disabled) return;
+      btnConfirm.disabled = true;
+      btnConfirm.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+      form.submit();
+    });
+  }
 
-    // 4. Mostrar Modal
-    modal.showModal();
-  });
-
-  // 5. Confirmar envío
-  btnConfirm?.addEventListener("click", () => {
-    if (!form) return;
-    form.submit(); // Esto envía el POST real al servidor
-  });
+  document.addEventListener("astro:page-load", setupMatchCreate);
 </script>
 
 <script>

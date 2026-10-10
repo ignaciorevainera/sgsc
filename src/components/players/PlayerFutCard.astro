@@ -35,13 +35,13 @@ const attendance = attendancePct === null ? null : Math.round(attendancePct);
 ---
 
 <Tag
-  class={`hover-3d mx-auto ${widthClass}`}
+  class={`group hover-3d mx-auto ${widthClass}`}
   data-testid="player-fut-card"
   href={href}
   aria-label={href ? `Ver perfil de ${nickname}` : undefined}
 >
   <figure
-    class="bg-base-100 border-base-200 group relative flex h-full flex-col items-center rounded-xl border p-4 pb-5 shadow-md"
+    class="bg-base-100 border-base-200 relative flex h-full flex-col items-center rounded-xl border p-4 pb-5 shadow-md"
   >
     <span
       class="badge badge-primary font-countdown absolute start-3 top-3 flex h-auto flex-col gap-0 border-none py-1 shadow-sm"

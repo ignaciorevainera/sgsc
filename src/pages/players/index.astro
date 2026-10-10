@@ -142,22 +142,28 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
 <script>
   import { navigate } from "astro:transitions/client";
 
-  const s = document.getElementById("search") as HTMLInputElement | null;
-  const o = document.getElementById("sort") as HTMLSelectElement | null;
+  function setupPlayersFilters() {
+    const s = document.getElementById("search") as HTMLInputElement | null;
+    const o = document.getElementById("sort") as HTMLSelectElement | null;
 
-  const update = () => {
-    const url = new URL(window.location.href);
-    if (s && s.value) url.searchParams.set("search", s.value);
-    else url.searchParams.delete("search");
-    if (o && o.value && o.value !== "name") url.searchParams.set("sort", o.value);
-    else url.searchParams.delete("sort");
-    navigate(url.pathname + url.search);
-  };
+    if (!s && !o) return;
 
-  let debounceTimer: ReturnType<typeof setTimeout>;
-  s?.addEventListener("input", () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(update, 300);
-  });
-  o?.addEventListener("change", update);
+    const update = () => {
+      const url = new URL(window.location.href);
+      if (s && s.value) url.searchParams.set("search", s.value);
+      else url.searchParams.delete("search");
+      if (o && o.value && o.value !== "name") url.searchParams.set("sort", o.value);
+      else url.searchParams.delete("sort");
+      navigate(url.pathname + url.search);
+    };
+
+    let debounceTimer: ReturnType<typeof setTimeout>;
+    s?.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(update, 300);
+    });
+    o?.addEventListener("change", update);
+  }
+
+  document.addEventListener("astro:page-load", setupPlayersFilters);
 </script>

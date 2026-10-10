@@ -1,0 +1,235 @@
+---
+import { FIELD_SURFACES, type FieldSurface } from "@/lib/schemas/adminSchemas";
+
+interface FieldFormValues {
+  name?: string;
+  city?: string;
+  address?: string | null;
+  surface?: string | null;
+  phone?: string | null;
+  google_maps_url?: string | null;
+}
+
+interface Props {
+  values?: FieldFormValues;
+  errors?: Record<string, string>;
+  idPrefix?: string;
+}
+
+const {
+  values = {},
+  errors = {},
+  idPrefix = "field",
+} = Astro.props;
+
+const err = (f: string) => errors[f] ?? "";
+const inputClass = (f: string, base: string) =>
+  err(f) ? `${base} input-error` : base;
+const legendClass =
+  "fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1";
+
+const surfaceLabels: Record<FieldSurface, string> = {
+  sintetico: "Sintético",
+  cesped_natural: "Césped Natural",
+  parquet: "Parquet",
+  cemento: "Cemento",
+  otro: "Otro",
+};
+---
+
+<div class="grid max-w-full grid-cols-2 gap-2.5 overflow-hidden sm:gap-4">
+  {/* Nombre de la Cancha */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Nombre de la Cancha
+        <span class="text-error font-bold"> *</span>
+      </legend>
+      <input
+        type="text"
+        name="name"
+        id={`${idPrefix}-name`}
+        required
+        minlength="2"
+        maxlength="100"
+        value={values.name || ""}
+        class={inputClass("name", "input input-sm sm:input-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
+        placeholder="Ej: Complejo La Redonda - Cancha 1"
+        aria-invalid={err("name") ? "true" : undefined}
+        aria-describedby={err("name") ? `${idPrefix}-name-error` : undefined}
+      />
+      {err("name") && (
+        <p id={`${idPrefix}-name-error`} class="text-error mt-1 text-xs">
+          {err("name")}
+        </p>
+      )}
+    </fieldset>
+  </div>
+
+  {/* Ciudad / Localidad */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Ciudad / Localidad
+        <span class="text-error font-bold"> *</span>
+      </legend>
+      <input
+        type="text"
+        name="city"
+        id={`${idPrefix}-city`}
+        required
+        minlength="2"
+        maxlength="100"
+        value={values.city || ""}
+        class={inputClass("city", "input input-sm sm:input-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
+        placeholder="Ej: San Isidro, Buenos Aires"
+        aria-invalid={err("city") ? "true" : undefined}
+        aria-describedby={err("city") ? `${idPrefix}-city-error` : undefined}
+      />
+      {err("city") && (
+        <p id={`${idPrefix}-city-error`} class="text-error mt-1 text-xs">
+          {err("city")}
+        </p>
+      )}
+    </fieldset>
+  </div>
+
+  {/* Dirección */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Dirección
+        <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
+      </legend>
+      <div class="flex w-full max-w-full gap-2">
+        <input
+          type="text"
+          name="address"
+          id={`${idPrefix}-address`}
+          maxlength="200"
+          value={values.address || ""}
+          class={inputClass("address", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
+          placeholder="Ej: Av. del Libertador 1234"
+          aria-invalid={err("address") ? "true" : undefined}
+        />
+        <button
+          type="button"
+          class="btn btn-sm sm:btn-md min-h-[44px] min-w-[44px] shrink-0 rounded-xl px-3"
+          data-clear-field="address"
+          title="Limpiar campo"
+          aria-label="Limpiar dirección"
+        >
+          ✕
+        </button>
+      </div>
+      {err("address") && <p class="text-error mt-1 text-xs">{err("address")}</p>}
+    </fieldset>
+  </div>
+
+  {/* Superficie */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Superficie
+        <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
+      </legend>
+      <select
+        name="surface"
+        id={`${idPrefix}-surface`}
+        class={inputClass("surface", "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
+        aria-invalid={err("surface") ? "true" : undefined}
+      >
+        <option value="" selected={!values.surface}>
+          Seleccionar superficie...
+        </option>
+        {FIELD_SURFACES.map((s) => (
+          <option value={s} selected={values.surface === s}>
+            {surfaceLabels[s]}
+          </option>
+        ))}
+      </select>
+      {err("surface") && <p class="text-error mt-1 text-xs">{err("surface")}</p>}
+    </fieldset>
+  </div>
+
+  {/* Teléfono / Contacto */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Teléfono / WhatsApp
+        <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
+      </legend>
+      <div class="flex w-full max-w-full gap-2">
+        <input
+          type="tel"
+          name="phone"
+          id={`${idPrefix}-phone`}
+          maxlength="50"
+          value={values.phone || ""}
+          class={inputClass("phone", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
+          placeholder="Ej: +54 9 11 1234 5678"
+          aria-invalid={err("phone") ? "true" : undefined}
+        />
+        <button
+          type="button"
+          class="btn btn-sm sm:btn-md min-h-[44px] min-w-[44px] shrink-0 rounded-xl px-3"
+          data-clear-field="phone"
+          title="Limpiar campo"
+          aria-label="Limpiar teléfono"
+        >
+          ✕
+        </button>
+      </div>
+      {err("phone") && <p class="text-error mt-1 text-xs">{err("phone")}</p>}
+    </fieldset>
+  </div>
+
+  {/* Enlace Google Maps */}
+  <div class="form-control col-span-2 min-w-0 sm:col-span-1">
+    <fieldset class="fieldset">
+      <legend class={legendClass}>
+        Enlace Google Maps
+        <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
+      </legend>
+      <div class="flex w-full max-w-full gap-2">
+        <input
+          type="url"
+          name="google_maps_url"
+          id={`${idPrefix}-maps-url`}
+          value={values.google_maps_url || ""}
+          class={inputClass("google_maps_url", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
+          placeholder="https://maps.app.goo.gl/..."
+          aria-invalid={err("google_maps_url") ? "true" : undefined}
+        />
+        <button
+          type="button"
+          class="btn btn-sm sm:btn-md min-h-[44px] min-w-[44px] shrink-0 rounded-xl px-3"
+          data-clear-field="google_maps_url"
+          title="Limpiar campo"
+          aria-label="Limpiar enlace de Google Maps"
+        >
+          ✕
+        </button>
+      </div>
+      {err("google_maps_url") && (
+        <p class="text-error mt-1 text-xs">{err("google_maps_url")}</p>
+      )}
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest("[data-clear-field]");
+    if (!btn) return;
+    const field = btn.getAttribute("data-clear-field");
+    if (!field) return;
+    const form = btn.closest("form");
+    const input = form?.querySelector(`[name="${field}"]`) as HTMLInputElement | null;
+    if (input) {
+      input.value = "";
+      input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+</script>

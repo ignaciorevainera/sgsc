@@ -253,6 +253,19 @@ if (Astro.request.method === "POST") {
 </Main>
 
 <script>
+  function setupMatchEdit() {
+    const form = document.querySelector("form[method='POST']") as HTMLFormElement | null;
+    form?.addEventListener("submit", () => {
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupMatchEdit);
+
   document.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest("[data-clear-field]");
     if (!btn) return;

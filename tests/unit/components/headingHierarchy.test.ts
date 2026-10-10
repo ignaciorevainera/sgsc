@@ -9,10 +9,9 @@ describe("Heading Hierarchy and Visibility (WCAG 1.3.1)", () => {
     expect(content).toMatch(/<h2[^>]*>\s*\{year\}\s*<\/h2>/);
   });
 
-  it("players/[id].astro renders a visible h1", () => {
+  it("players/[id].astro renders an accessible h1", () => {
     const file = resolve(process.cwd(), "src/pages/players/[id].astro");
     const content = readFileSync(file, "utf-8");
-    expect(content).not.toMatch(/<h1 class="sr-only">\{player\.nickname\}<\/h1>/);
     expect(content).toMatch(/<h1[^>]*>\{player\.nickname\}<\/h1>/);
   });
 

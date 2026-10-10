@@ -1,0 +1,258 @@
+---
+import { Icon } from "astro-icon/components";
+import Main from "@/layouts/Main.astro";
+import Title from "@/components/shared/Title.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import { checkFieldDeletable } from "@/lib/utils/fieldDeletion";
+
+const { supabase } = Astro.locals;
+
+let toastMessage = Astro.url.searchParams.get("msg") || undefined;
+let toastType: "success" | "error" | "info" | "warning" | undefined = 
+  (Astro.url.searchParams.get("toast") as any) || undefined;
+
+// Manejo de eliminación mediante POST
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+  const action = formData.get("action");
+  const fieldId = formData.get("field_id")?.toString();
+
+  if (action === "delete" && fieldId) {
+    const check = await checkFieldDeletable(supabase, fieldId);
+    if (!check.canDelete) {
+      toastType = "error";
+      toastMessage = check.reason || "No se puede eliminar la cancha.";
+    } else {
+      const { error: deleteError } = await supabase
+        .from("fields")
+        .delete()
+        .eq("id", fieldId);
+
+      if (deleteError) {
+        toastType = "error";
+        toastMessage = `Error al eliminar: ${deleteError.message}`;
+      } else {
+        return Astro.redirect("/admin/fields?toast=success&msg=Cancha+eliminada+correctamente");
+      }
+    }
+  }
+}
+
+// Obtener canchas y conteo de partidos por cancha
+const [{ data: fields, error: fieldsError }, { data: matches, error: matchesError }] =
+  await Promise.all([
+    supabase
+      .from("fields")
+      .select("id, name, city, address, surface, phone, google_maps_url, created_at")
+      .order("name", { ascending: true }),
+    supabase.from("matches").select("field_id"),
+  ]);
+
+const error = fieldsError || matchesError;
+
+// Calcular conteo de partidos por cancha
+const matchCountByField = new Map<string, number>();
+if (matches) {
+  for (const m of matches) {
+    if (m.field_id) {
+      matchCountByField.set(
+        m.field_id,
+        (matchCountByField.get(m.field_id) || 0) + 1,
+      );
+    }
+  }
+}
+
+const surfaceLabels: Record<string, string> = {
+  sintetico: "Sintético",
+  cesped_natural: "Césped",
+  parquet: "Parquet",
+  cemento: "Cemento",
+  otro: "Otro",
+};
+---
+
+<Main
+  title="Gestión de Canchas"
+  contentWidth="admin"
+  toastType={toastType}
+  toastMessage={toastMessage}
+>
+  <Title title="Canchas" subtitle="Panel de Administración" />
+
+  {
+    error ? (
+      <ErrorRetry message="No se pudo cargar la lista de canchas." />
+    ) : (
+      <>
+        {/* Header con contador y botón */}
+        <div class="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-base-content/60 text-sm font-bold uppercase">
+            {fields?.length || 0} sedes registradas
+          </span>
+          <a
+            href="/admin/fields/create"
+            class="btn btn-primary btn-sm sm:btn-md gap-2 rounded-xl shadow-md"
+          >
+            <Icon name="material-symbols:add-location-alt" size={18} />
+            Nueva Cancha
+          </a>
+        </div>
+
+        {/* Lista de canchas */}
+        <div class="bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md">
+          {/* Header */}
+          <div class="bg-base-200/50 text-base-content/60 grid grid-cols-[1fr_auto_4.5rem] items-center gap-2 px-3 py-2 text-xs font-bold uppercase sm:grid-cols-[1.5fr_1fr_auto_4rem_5rem] sm:gap-3">
+            <span>Cancha</span>
+            <span class="hidden sm:block">Ubicación</span>
+            <span class="text-center">Superficie</span>
+            <span class="hidden text-center sm:block">Partidos</span>
+            <span class="text-right">Acciones</span>
+          </div>
+
+          {/* Filas */}
+          <div class="divide-base-200 divide-y">
+            {fields?.map((f) => {
+              const matchCount = matchCountByField.get(f.id) || 0;
+              const hasMatches = matchCount > 0;
+
+              return (
+                <div class="hover:bg-base-200/50 grid grid-cols-[1fr_auto_4.5rem] items-center gap-2 px-3 py-2.5 transition-colors sm:grid-cols-[1.5fr_1fr_auto_4rem_5rem] sm:gap-3">
+                  {/* Nombre y datos móviles */}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 truncate">
+                      <span class="truncate text-sm font-bold text-base-content">
+                        {f.name}
+                      </span>
+                      {f.google_maps_url && (
+                        <a
+                          href={f.google_maps_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-primary hover:text-primary-focus inline-flex items-center"
+                          title="Ver en Google Maps"
+                          aria-label={`Ver ${f.name} en Google Maps`}
+                        >
+                          <Icon name="material-symbols:pin-drop" size={16} />
+                        </a>
+                      )}
+                    </div>
+                    <div class="text-base-content/60 truncate text-xs sm:hidden">
+                      {f.city} {f.address ? `• ${f.address}` : ""}
+                    </div>
+                  </div>
+
+                  {/* Ubicación (sm+) */}
+                  <div class="hidden min-w-0 sm:block">
+                    <div class="truncate text-xs font-medium text-base-content/90">
+                      {f.city}
+                    </div>
+                    {f.address && (
+                      <div class="text-base-content/60 truncate text-xs">
+                        {f.address}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Superficie badge */}
+                  <div class="flex justify-center">
+                    {f.surface ? (
+                      <span class="badge badge-outline badge-sm text-[11px]">
+                        {surfaceLabels[f.surface] || f.surface}
+                      </span>
+                    ) : (
+                      <span class="text-base-content/30 text-xs">—</span>
+                    )}
+                  </div>
+
+                  {/* Partidos jugados (sm+) */}
+                  <div class="hidden text-center sm:block">
+                    <span class="badge badge-ghost badge-sm text-xs font-semibold">
+                      {matchCount}
+                    </span>
+                  </div>
+
+                  {/* Acciones */}
+                  <div class="flex items-center justify-end gap-1">
+                    <a
+                      href={`/admin/fields/edit/${f.id}`}
+                      class="btn btn-ghost btn-xs sm:btn-sm btn-square text-info"
+                      aria-label={`Editar cancha ${f.name}`}
+                      title="Editar cancha"
+                    >
+                      <Icon name="material-symbols:edit" size={18} />
+                    </a>
+
+                    {hasMatches ? (
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-base-content/30 cursor-not-allowed"
+                        title={`No se puede eliminar: tiene ${matchCount} partidos asociados`}
+                        aria-label={`No se puede eliminar ${f.name}`}
+                        disabled
+                      >
+                        <Icon name="material-symbols:delete-forever" size={18} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-error hover:bg-error/10"
+                        title="Eliminar cancha"
+                        aria-label={`Eliminar cancha ${f.name}`}
+                        onclick={`document.getElementById('modal-delete-${f.id}').showModal()`}
+                      >
+                        <Icon name="material-symbols:delete" size={18} />
+                      </button>
+                    )}
+
+                    {/* Modal de confirmación para canchas sin partidos */}
+                    {!hasMatches && (
+                      <dialog id={`modal-delete-${f.id}`} class="modal modal-bottom sm:modal-middle">
+                        <div class="modal-box">
+                          <h3 class="text-lg font-bold text-error flex items-center gap-2">
+                            <Icon name="material-symbols:warning" size={24} />
+                            ¿Eliminar cancha?
+                          </h3>
+                          <p class="py-4 text-sm text-base-content/80">
+                            ¿Estás seguro de que deseas eliminar permanentemente <strong>{f.name}</strong> ({f.city})?
+                            Esta sede no registra partidos históricos asociados.
+                          </p>
+                          <div class="modal-action">
+                            <form method="dialog">
+                              <button class="btn btn-ghost btn-sm sm:btn-md rounded-xl">
+                                Cancelar
+                              </button>
+                            </form>
+                            <form method="POST">
+                              <input type="hidden" name="action" value="delete" />
+                              <input type="hidden" name="field_id" value={f.id} />
+                              <button type="submit" class="btn btn-error btn-sm sm:btn-md rounded-xl text-white">
+                                Sí, eliminar cancha
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      </dialog>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Empty state */}
+            {(!fields || fields.length === 0) && (
+              <div class="text-base-content/60 flex flex-col items-center gap-2 py-12 text-center text-sm">
+                <Icon
+                  name="material-symbols:stadium"
+                  size={48}
+                  class="text-base-content/20"
+                />
+                <span>No hay canchas o sedes registradas aún.</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </>
+    )
+  }
+</Main>

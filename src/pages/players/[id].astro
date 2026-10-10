@@ -414,7 +414,7 @@ const jsonLd = {
         </div>
 
         <div class="text-center md:text-left">
-          <h1 class="text-3xl font-black tracking-tight text-base-content sm:text-4xl">{player.nickname}</h1>
+          <h1 class="sr-only">{player.nickname}</h1>
 
           <div
             class="mt-4 flex flex-col items-center gap-2 md:items-start"
@@ -1219,8 +1219,14 @@ const jsonLd = {
     builders.set(canvas, build);
   };
 
-  mount("year-chart-canvas", buildBar);
-  mount("month-chart-canvas", buildArea);
+  function setupPlayerCharts() {
+    charts.forEach((chart) => chart.destroy());
+    charts.clear();
+    mount("year-chart-canvas", buildBar);
+    mount("month-chart-canvas", buildArea);
+  }
+
+  document.addEventListener("astro:page-load", setupPlayerCharts);
 
   onThemeChange(() => {
     charts.forEach((chart, canvas) => {

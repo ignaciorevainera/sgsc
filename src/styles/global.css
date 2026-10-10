@@ -40,3 +40,8 @@
 .countdown > *::before {
   transition: none !important;
 }
+
+:is(.input, .select, .textarea):focus,
+:is(.input, .select, .textarea):focus-within {
+  outline: none;
+}

@@ -1,6 +1,6 @@
 export async function copyImageToClipboard(blob: Blob): Promise<boolean> {
   try {
-    if (typeof ClipboardItem === "undefined") return false;
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return false;
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
     return true;
   } catch {
@@ -12,7 +12,7 @@ export function writeImageToClipboardWithPromise(
   blobPromise: Promise<Blob>,
 ): Promise<boolean> {
   try {
-    if (typeof ClipboardItem === "undefined") return Promise.resolve(false);
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return Promise.resolve(false);
     const item = new ClipboardItem({ "image/png": blobPromise });
     return navigator.clipboard
       .write([item])

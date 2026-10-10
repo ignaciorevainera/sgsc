@@ -142,3 +142,20 @@ if (Astro.request.method === "POST") {
     </div>
   </div>
 </Main>
+
+<script>
+  function setupPlayerEdit() {
+    const forms = document.querySelectorAll<HTMLFormElement>("form[method='POST']");
+    forms.forEach((form) => {
+      form.addEventListener("submit", () => {
+        const submitBtn = form.querySelector('button[type="submit"], button:not([type])') as HTMLButtonElement | null;
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+        }
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupPlayerEdit);
+</script>

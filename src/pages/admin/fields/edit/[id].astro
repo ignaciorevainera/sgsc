@@ -1,0 +1,105 @@
+---
+import { Icon } from "astro-icon/components";
+import FieldFormFields from "@/components/admin/FieldFormFields.astro";
+import {
+  extractFieldFormValues,
+  validateFieldForm,
+} from "@/lib/utils/fieldForm";
+import Main from "@/layouts/Main.astro";
+import Title from "@/components/shared/Title.astro";
+
+const { supabase } = Astro.locals;
+
+const id = Astro.params.id as string;
+if (!id) return Astro.redirect("/admin/fields");
+
+const { data: field } = await supabase
+  .from("fields")
+  .select("id, name, city, address, surface, phone, google_maps_url")
+  .eq("id", id)
+  .single();
+
+if (!field) return Astro.redirect("/admin/fields");
+
+let errorMessage = "";
+let fieldErrors: Record<string, string> = {};
+let formValues = {
+  name: field.name ?? "",
+  city: field.city ?? "",
+  address: field.address ?? "",
+  surface: field.surface ?? "",
+  phone: field.phone ?? "",
+  google_maps_url: field.google_maps_url ?? "",
+};
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+  formValues = extractFieldFormValues(formData);
+  const validation = validateFieldForm(formData);
+
+  if (!validation.success || !validation.data) {
+    fieldErrors = validation.fieldErrors ?? {};
+    errorMessage = validation.errorMessage || "Revisa los campos marcados en rojo.";
+  } else {
+    const { error: updateError } = await supabase
+      .from("fields")
+      .update({
+        name: validation.data.name,
+        city: validation.data.city,
+        address: validation.data.address,
+        surface: validation.data.surface,
+        phone: validation.data.phone,
+        google_maps_url: validation.data.google_maps_url,
+      })
+      .eq("id", id);
+
+    if (updateError) {
+      errorMessage = updateError.message;
+    } else {
+      return Astro.redirect(`/admin/fields?toast=success&msg=Cancha+actualizada+correctamente`);
+    }
+  }
+}
+---
+
+<Main
+  title="Editar Cancha"
+  contentWidth="admin"
+  toastType={errorMessage ? "error" : undefined}
+  toastMessage={errorMessage || undefined}
+>
+  <Title title="Editar Cancha" subtitle="Panel de Administración" />
+
+  <div class="flex max-w-full flex-col gap-4 overflow-hidden sm:gap-6">
+    <form
+      id="editFieldForm"
+      method="POST"
+      class="card bg-base-100 border-base-200 max-w-full space-y-4 overflow-hidden rounded-xl border p-3.5 shadow-md sm:space-y-6 sm:p-6"
+    >
+      <FieldFormFields
+        idPrefix={`edit-field-${id}`}
+        values={formValues}
+        errors={fieldErrors}
+      />
+    </form>
+
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+      <button
+        type="submit"
+        form="editFieldForm"
+        class="btn btn-primary btn-sm sm:btn-md min-h-[44px] w-full rounded-xl sm:flex-1 shadow-md"
+      >
+        <Icon name="material-symbols:save" size={20} aria-hidden="true" />
+        Actualizar Datos
+      </button>
+
+      <a
+        href="/admin/fields"
+        class="btn btn-outline btn-error btn-sm sm:btn-md min-h-[44px] w-full rounded-xl sm:flex-1"
+      >
+        <Icon name="material-symbols:arrow-back" size={18} aria-hidden="true" />
+        Volver a Canchas
+      </a>
+    </div>
+  </div>
+</Main>

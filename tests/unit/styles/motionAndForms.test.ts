@@ -3,11 +3,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 describe("Motion and Form Accessibility (UX-10)", () => {
-  it("hall-of-fame animations include motion-reduce:animate-none", () => {
-    const file = resolve(process.cwd(), "src/pages/hall-of-fame.astro");
+  it("components with animation respect motion-reduce", () => {
+    const file = resolve(process.cwd(), "src/components/features/ux/BackToTop.astro");
     const content = readFileSync(file, "utf-8");
-    const matches = content.match(/animate-bounce motion-reduce:animate-none/g);
-    expect(matches?.length).toBeGreaterThanOrEqual(2);
+    expect(content).toContain("motion-reduce:transition-none");
   });
 
   it("login form has visible labels for email and password", () => {

@@ -176,18 +176,25 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
 <script>
   import { navigate } from "astro:transitions/client";
 
-  const city = document.getElementById("city") as HTMLSelectElement | null;
-  const sort = document.getElementById("sort-fields") as HTMLSelectElement | null;
+  function setupFieldsFilters() {
+    const city = document.getElementById("city") as HTMLSelectElement | null;
+    const sort = document.getElementById("sort-fields") as HTMLSelectElement | null;
 
-  const update = () => {
-    const url = new URL(window.location.href);
-    if (city && city.value) url.searchParams.set("city", city.value);
-    else url.searchParams.delete("city");
-    if (sort && sort.value && sort.value !== "matches") url.searchParams.set("sort", sort.value);
-    else url.searchParams.delete("sort");
-    navigate(url.pathname + url.search);
-  };
+    if (!city && !sort) return;
 
-  city?.addEventListener("change", update);
-  sort?.addEventListener("change", update);
+    const update = () => {
+      const url = new URL(window.location.href);
+      if (city && city.value) url.searchParams.set("city", city.value);
+      else url.searchParams.delete("city");
+      if (sort && sort.value && sort.value !== "matches") url.searchParams.set("sort", sort.value);
+      else url.searchParams.delete("sort");
+      navigate(url.pathname + url.search);
+    };
+
+    city?.addEventListener("change", update);
+    sort?.addEventListener("change", update);
+  }
+
+  document.addEventListener("astro:page-load", setupFieldsFilters);
 </script>
+

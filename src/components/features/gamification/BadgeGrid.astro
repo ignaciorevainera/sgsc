@@ -12,8 +12,13 @@ const { badges } = Astro.props;
 
 const groups = [
   { id: "trayectoria", label: "Trayectoria" },
+  { id: "ganador", label: "Ganador" },
+  { id: "leyenda", label: "Leyenda" },
   { id: "rachas", label: "Rachas" },
   { id: "duplas", label: "Duplas" },
+  { id: "consistencia", label: "Consistencia" },
+  { id: "comeback", label: "Remontada" },
+  { id: "field", label: "Cancha" },
   { id: "especial", label: "Especiales" },
 ];
 ---
@@ -66,28 +71,33 @@ const groups = [
 </div>
 
 <script>
-  const form = document.getElementById("badge-filter") as HTMLFormElement | null;
-  const boxes = form?.querySelectorAll<HTMLInputElement>("input[name='badge-group']");
-  const items = document.querySelectorAll<HTMLElement>("[data-group-item]");
+  function setupBadgeFilters() {
+    const form = document.getElementById("badge-filter") as HTMLFormElement | null;
+    if (!form) return;
 
-  const applyFilter = () => {
-    if (!boxes || !items) return;
-    const active = new Set(
-      Array.from(boxes)
-        .filter((b) => b.checked)
-        .map((b) => b.value),
-    );
-    items.forEach((item) => {
-      const match = active.size === 0 || active.has(item.dataset.groupItem ?? "");
-      item.style.display = match ? "" : "none";
+    const boxes = form.querySelectorAll<HTMLInputElement>("input[name='badge-group']");
+    const items = document.querySelectorAll<HTMLElement>("[data-group-item]");
+
+    const applyFilter = () => {
+      const active = new Set(
+        Array.from(boxes)
+          .filter((b) => b.checked)
+          .map((b) => b.value),
+      );
+      items.forEach((item) => {
+        const match = active.size === 0 || active.has(item.dataset.groupItem ?? "");
+        item.style.display = match ? "" : "none";
+      });
+    };
+
+    boxes.forEach((box) => {
+      box.addEventListener("change", applyFilter);
     });
-  };
 
-  boxes?.forEach((box) => {
-    box.addEventListener("change", applyFilter);
-  });
+    form.addEventListener("reset", () => {
+      requestAnimationFrame(applyFilter);
+    });
+  }
 
-  form?.addEventListener("reset", () => {
-    requestAnimationFrame(applyFilter);
-  });
+  document.addEventListener("astro:page-load", setupBadgeFilters);
 </script>

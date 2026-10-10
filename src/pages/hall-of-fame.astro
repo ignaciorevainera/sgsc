@@ -323,8 +323,6 @@ const categories = [
                   />
                 </div>
 
-                <div class="mb-4 animate-bounce motion-reduce:animate-none text-3xl sm:text-4xl">👑</div>
-
                 <h2 class="text-base-content mt-4 max-w-full text-xl font-black tracking-tight sm:text-2xl">{cat.title}</h2>
 
                 <a href={`/players/${leader.player_id}`} class="mt-4">
@@ -333,7 +331,7 @@ const categories = [
                     ring={true}
                   />
 
-                  <h3 class="text-base-content/80 text-lg font-bold">{leader.nickname}</h3>
+                  <h3 class="text-base-content/80 mt-2 text-lg font-bold">{leader.nickname}</h3>
                 </a>
 
                 <div
@@ -398,8 +396,6 @@ const categories = [
                 class="text-success size-10 sm:size-12"
               />
             </div>
-
-            <div class="mb-4 animate-bounce motion-reduce:animate-none text-3xl sm:text-4xl">🤝</div>
 
             {topDuosData.length > 0 ? (
               <>

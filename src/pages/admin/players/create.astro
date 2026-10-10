@@ -87,3 +87,18 @@ if (Astro.request.method === "POST") {
     </div>
   </div>
 </Main>
+
+<script>
+  function setupPlayerCreate() {
+    const form = document.getElementById("playerForm") as HTMLFormElement | null;
+    form?.addEventListener("submit", () => {
+      const submitBtn = (document.querySelector('button[type="submit"][form="playerForm"]') ?? form.querySelector('button[type="submit"]')) as HTMLButtonElement | null;
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupPlayerCreate);
+</script>

@@ -291,37 +291,43 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
 <script>
   import { navigate } from "astro:transitions/client";
 
-  const year = document.getElementById("year") as HTMLSelectElement | null;
-  const from = document.getElementById("from") as HTMLInputElement | null;
-  const to = document.getElementById("to") as HTMLInputElement | null;
-  const fieldId = document.getElementById("field_id") as HTMLSelectElement | null;
-  const video = document.getElementById("video") as HTMLSelectElement | null;
-  const result = document.getElementById("result") as HTMLSelectElement | null;
+  function setupMatchesFilters() {
+    const year = document.getElementById("year") as HTMLSelectElement | null;
+    const from = document.getElementById("from") as HTMLInputElement | null;
+    const to = document.getElementById("to") as HTMLInputElement | null;
+    const fieldId = document.getElementById("field_id") as HTMLSelectElement | null;
+    const video = document.getElementById("video") as HTMLSelectElement | null;
+    const result = document.getElementById("result") as HTMLSelectElement | null;
 
-  const update = () => {
-    const url = new URL(window.location.href);
-    if (year && year.value) url.searchParams.set("year", year.value);
-    else url.searchParams.delete("year");
-    if (from && from.value) url.searchParams.set("from", from.value);
-    else url.searchParams.delete("from");
-    if (to && to.value) url.searchParams.set("to", to.value);
-    else url.searchParams.delete("to");
-    if (fieldId && fieldId.value) url.searchParams.set("field_id", fieldId.value);
-    else url.searchParams.delete("field_id");
-    if (video && video.value) url.searchParams.set("video", video.value);
-    else url.searchParams.delete("video");
-    if (result && result.value) url.searchParams.set("result", result.value);
-    else url.searchParams.delete("result");
-    url.searchParams.delete("page");
-    navigate(url.pathname + url.search);
-  };
+    if (!year && !from && !to && !fieldId && !video && !result) return;
 
-  year?.addEventListener("change", update);
-  from?.addEventListener("change", update);
-  to?.addEventListener("change", update);
-  fieldId?.addEventListener("change", update);
-  video?.addEventListener("change", update);
-  result?.addEventListener("change", update);
+    const update = () => {
+      const url = new URL(window.location.href);
+      if (year && year.value) url.searchParams.set("year", year.value);
+      else url.searchParams.delete("year");
+      if (from && from.value) url.searchParams.set("from", from.value);
+      else url.searchParams.delete("from");
+      if (to && to.value) url.searchParams.set("to", to.value);
+      else url.searchParams.delete("to");
+      if (fieldId && fieldId.value) url.searchParams.set("field_id", fieldId.value);
+      else url.searchParams.delete("field_id");
+      if (video && video.value) url.searchParams.set("video", video.value);
+      else url.searchParams.delete("video");
+      if (result && result.value) url.searchParams.set("result", result.value);
+      else url.searchParams.delete("result");
+      url.searchParams.delete("page");
+      navigate(url.pathname + url.search);
+    };
+
+    year?.addEventListener("change", update);
+    from?.addEventListener("change", update);
+    to?.addEventListener("change", update);
+    fieldId?.addEventListener("change", update);
+    video?.addEventListener("change", update);
+    result?.addEventListener("change", update);
+  }
+
+  document.addEventListener("astro:page-load", setupMatchesFilters);
 </script>
 
 

@@ -117,12 +117,18 @@ const values = data.map((d) => d.points);
 
   const charts = new Map<HTMLCanvasElement, Chart>();
 
-  document.querySelectorAll<HTMLElement>("[id^='progression-']").forEach((container) => {
-    const canvas = container.querySelector<HTMLCanvasElement>("canvas");
-    if (!canvas || charts.has(canvas)) return;
-    const chart = buildChart(canvas);
-    if (chart) charts.set(canvas, chart);
-  });
+  function setupProgressionCharts() {
+    charts.forEach((chart) => chart.destroy());
+    charts.clear();
+    document.querySelectorAll<HTMLElement>("[id^='progression-']").forEach((container) => {
+      const canvas = container.querySelector<HTMLCanvasElement>("canvas");
+      if (!canvas || charts.has(canvas)) return;
+      const chart = buildChart(canvas);
+      if (chart) charts.set(canvas, chart);
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupProgressionCharts);
 
   onThemeChange(() => {
     charts.forEach((chart, canvas) => {

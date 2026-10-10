@@ -303,35 +303,42 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
 <script>
   import { navigate } from "astro:transitions/client";
 
-  const s = document.getElementById("season") as HTMLSelectElement;
-  const o = document.getElementById("sort") as HTMLSelectElement;
-  const m = document.getElementById("mode-toggle") as HTMLInputElement;
-  const mm = document.getElementById("min_matches") as HTMLInputElement;
-  const apply = document.getElementById("apply-filters") as HTMLButtonElement;
+  function setupRankingFilters() {
+    const s = document.getElementById("season") as HTMLSelectElement | null;
+    const o = document.getElementById("sort") as HTMLSelectElement | null;
+    const m = document.getElementById("mode-toggle") as HTMLInputElement | null;
+    const mm = document.getElementById("min_matches") as HTMLInputElement | null;
+    const apply = document.getElementById("apply-filters") as HTMLButtonElement | null;
 
-  const update = () => {
-    const url = new URL(window.location.href);
-    if (s) url.searchParams.set("season", s.value);
-    if (o) url.searchParams.set("sort", o.value);
-    if (m) url.searchParams.set("mode", m.checked ? "detailed" : "simple");
-    const mv = parseInt(mm?.value ?? "", 10);
-    if (!isNaN(mv) && mv > 1) url.searchParams.set("min_matches", String(mv));
-    else url.searchParams.delete("min_matches");
-    navigate(url.pathname + url.search);
-  };
+    if (!s && !o && !m && !mm && !apply) return;
 
-  s?.addEventListener("change", update);
-  o?.addEventListener("change", update);
-  m?.addEventListener("change", update);
+    const update = () => {
+      const url = new URL(window.location.href);
+      if (s) url.searchParams.set("season", s.value);
+      if (o) url.searchParams.set("sort", o.value);
+      if (m) url.searchParams.set("mode", m.checked ? "detailed" : "simple");
+      const mv = parseInt(mm?.value ?? "", 10);
+      if (!isNaN(mv) && mv > 1) url.searchParams.set("min_matches", String(mv));
+      else url.searchParams.delete("min_matches");
+      navigate(url.pathname + url.search);
+    };
 
-  mm?.addEventListener("input", () => {
-    const clean = mm.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3);
-    if (clean !== mm.value) mm.value = clean;
-  });
+    s?.addEventListener("change", update);
+    o?.addEventListener("change", update);
+    m?.addEventListener("change", update);
 
-  mm?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") update();
-  });
+    mm?.addEventListener("input", () => {
+      const clean = mm.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3);
+      if (clean !== mm.value) mm.value = clean;
+    });
 
-  apply?.addEventListener("click", update);
+    mm?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") update();
+    });
+
+    apply?.addEventListener("click", update);
+  }
+
+  document.addEventListener("astro:page-load", setupRankingFilters);
 </script>
+

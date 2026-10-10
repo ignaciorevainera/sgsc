@@ -61,6 +61,42 @@ export const playerSchema = z.object({
 
 export type PlayerInput = z.infer<typeof playerSchema>;
 
+export const FIELD_SURFACES = [
+  "sintetico",
+  "cesped_natural",
+  "parquet",
+  "cemento",
+  "otro",
+] as const;
+
+export type FieldSurface = (typeof FIELD_SURFACES)[number];
+
+export const fieldSchema = z.object({
+  name: z
+    .string("El nombre es obligatorio")
+    .trim()
+    .min(2, "El nombre de la cancha es obligatorio y debe tener al menos 2 caracteres")
+    .max(100, "El nombre no puede superar los 100 caracteres"),
+  city: z
+    .string("La ciudad o localidad es obligatoria")
+    .trim()
+    .min(2, "La ciudad o localidad es obligatoria y debe tener al menos 2 caracteres")
+    .max(100, "La ciudad no puede superar los 100 caracteres"),
+  address: optionalText(200),
+  surface: z.preprocess((v) => {
+    if (typeof v !== "string") return v;
+    const t = v.trim();
+    return t === "" ? null : t;
+  }, z.enum(FIELD_SURFACES, "Superficie de cancha inválida").nullable().optional()),
+  phone: optionalText(50),
+  google_maps_url: z.preprocess(
+    emptyToNull,
+    z.url("La URL de Google Maps no es válida").nullable().optional(),
+  ),
+});
+
+export type FieldInput = z.infer<typeof fieldSchema>;
+
 const uuidArrayMin1 = (msg: string) =>
   z.array(z.uuid("Jugador inválido")).min(1, msg);
 
@@ -102,6 +138,18 @@ export function formDataToPlayerInput(formData: FormData): unknown {
     birth_date: formData.get("birth_date"),
     preferred_foot: formData.get("preferred_foot"),
     is_guest: formData.get("is_guest"),
+  };
+}
+
+/** Convierte FormData cancha a objeto plano validable. */
+export function formDataToFieldInput(formData: FormData): unknown {
+  return {
+    name: formData.get("name"),
+    city: formData.get("city"),
+    address: formData.get("address"),
+    surface: formData.get("surface"),
+    phone: formData.get("phone"),
+    google_maps_url: formData.get("google_maps_url"),
   };
 }
 
