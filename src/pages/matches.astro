@@ -132,7 +132,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         id="year"
         name="year"
         class="select select-sm md:select-md w-full rounded-xl"
-        aria-label="Filtrar por año"
+
       >
         <option value="" selected={!filters.year}>Todos</option>
         {allYears.map((y) => (
@@ -150,7 +150,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         type="date"
         value={filters.from}
         class="input input-sm md:input-md w-full rounded-xl"
-        aria-label="Fecha desde"
+
       />
     </div>
     <div class="form-control w-full">
@@ -163,7 +163,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         type="date"
         value={filters.to}
         class="input input-sm md:input-md w-full rounded-xl"
-        aria-label="Fecha hasta"
+
       />
     </div>
     <div class="form-control w-full" slot="secondary">
@@ -174,7 +174,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         id="field_id"
         name="field_id"
         class="select select-sm md:select-md w-full rounded-xl"
-        aria-label="Filtrar por cancha"
+
       >
         <option value="" selected={!filters.field_id}>Todas</option>
         {fieldsList?.map((f) => (
@@ -190,7 +190,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         id="video"
         name="video"
         class="select select-sm md:select-md w-full rounded-xl"
-        aria-label="Filtrar por grabación"
+
       >
         <option value="" selected={!filters.video}>Todas</option>
         <option value="with" selected={filters.video === "with"}>Con grabación</option>
@@ -205,7 +205,7 @@ const clearUrl = clearFilterUrl.pathname + clearFilterUrl.search;
         id="result"
         name="result"
         class="select select-sm md:select-md w-full rounded-xl"
-        aria-label="Filtrar por resultado"
+
       >
         <option value="" selected={!filters.result}>Todos</option>
         <option value="light" selected={filters.result === "light"}>Equipo Claro</option>

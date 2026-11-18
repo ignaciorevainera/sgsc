@@ -62,7 +62,7 @@ const breadcrumbs = [
 
 <Main title="Auditoría y Registro de Cambios" contentWidth="admin">
   <div class="mb-4">
-    <Breadcrumb items={breadcrumbs} />
+    <Breadcrumb pathname={Astro.url.pathname} />
   </div>
 
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -70,20 +70,13 @@ const breadcrumbs = [
       title="Registro de Auditoría"
       subtitle="Historial cronológico de mutaciones y cambios en la plataforma"
     />
-    <a
-      href="/admin"
-      class="btn btn-outline btn-sm gap-1 self-start sm:self-auto"
-    >
-      <Icon name="material-symbols:arrow-back" class="w-4 h-4" />
-      <span>Volver al Panel</span>
-    </a>
   </div>
 
   {error && (
     <div class="alert alert-error mb-6 shadow-sm">
       <Icon name="material-symbols:error" class="w-5 h-5 shrink-0" />
       <div>
-        <h4 class="font-bold">Error al cargar registros</h4>
+        <h2 class="font-bold">Error al cargar registros</h2>
         <p class="text-xs">{error.message}</p>
       </div>
     </div>
@@ -104,7 +97,7 @@ const breadcrumbs = [
           <select
             id="table_name"
             name="table_name"
-            class="select select-bordered select-sm w-full rounded-xl"
+            class="select select-bordered select-sm min-h-11 w-full rounded-xl"
           >
             <option value="">Todas las entidades</option>
             <option value="players" selected={selectedTable === "players"}>Jugadores</option>
@@ -121,7 +114,7 @@ const breadcrumbs = [
           <select
             id="action"
             name="action"
-            class="select select-bordered select-sm w-full rounded-xl"
+            class="select select-bordered select-sm min-h-11 w-full rounded-xl"
           >
             <option value="">Todas las acciones</option>
             <option value="INSERT" selected={selectedAction === "INSERT"}>Creación (INSERT)</option>
@@ -139,7 +132,7 @@ const breadcrumbs = [
             id="date_from"
             name="date_from"
             value={dateFrom}
-            class="input input-bordered input-sm w-full rounded-xl"
+            class="input input-bordered input-sm min-h-11 w-full rounded-xl"
           />
         </div>
 
@@ -152,7 +145,7 @@ const breadcrumbs = [
             id="date_to"
             name="date_to"
             value={dateTo}
-            class="input input-bordered input-sm w-full rounded-xl"
+            class="input input-bordered input-sm min-h-11 w-full rounded-xl"
           />
         </div>
       </div>
@@ -172,14 +165,14 @@ const breadcrumbs = [
           {hasActiveFilters && (
             <a
               href="/admin/audit"
-              class="btn btn-ghost btn-sm text-xs rounded-xl"
+              class="btn btn-ghost btn-sm min-h-11 text-xs rounded-xl"
             >
               Limpiar filtros
             </a>
           )}
           <button
             type="submit"
-            class="btn btn-primary btn-sm rounded-xl px-4 gap-1.5"
+            class="btn btn-primary btn-sm min-h-11 rounded-xl px-4 gap-1.5"
           >
             <Icon name="material-symbols:filter-alt" class="w-4 h-4" />
             <span>Aplicar Filtros</span>

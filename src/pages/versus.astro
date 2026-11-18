@@ -8,10 +8,12 @@ import RivalryTimeline from "@/components/features/stats/RivalryTimeline.astro";
 import { createAstroSupabase } from "@/lib/supabase";
 import { formatDate } from "@/lib/utils/dateUtils";
 import { Icon } from "astro-icon/components";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 
 const supabase = createAstroSupabase(Astro);
 
-const { data: players } = await supabase
+const { data: players, error: playersError } = await supabase
   .from("players")
   .select("id, nickname")
   .eq("is_active", true)
@@ -24,6 +26,7 @@ const p2Id = Astro.url.searchParams.get("p2");
 let p1Stats = null;
 let p2Stats = null;
 let h2h = null;
+let hasVersusError = Boolean(playersError);
 let sharedStats: {
   played: number;
   won: number;
@@ -37,14 +40,14 @@ if (p1Id && p2Id && p1Id !== p2Id) {
   const p1Basic = players?.find((p) => String(p.id) === p1Id);
   const p2Basic = players?.find((p) => String(p.id) === p2Id);
 
-  const [{ data: history }, { data: h2hData }] = await Promise.all([
+  const [{ data: history, error: historyError }, { data: h2hData, error: h2hError }] = await Promise.all([
     supabase
       .from("match_players")
       .select("player_id, team, match:matches!inner (id, result, date)")
       .in("player_id", [p1Id, p2Id]),
     supabase
       .from("view_head_to_head")
-      .select("matches_against, a_wins, b_wins, draws, shared_teams, a_win_rate, last_5_outcomes")
+      .select("matches_against, a_wins, b_wins, draws, a_win_rate, last_5_outcomes")
       .eq("player_a_id", p1Id)
       .eq("player_b_id", p2Id)
       .maybeSingle(),
@@ -80,6 +83,8 @@ if (p1Id && p2Id && p1Id !== p2Id) {
     const effectiveness = played > 0 ? ((points / (played * 3)) * 100).toFixed(0) : 0;
     return { matches_played: played, matches_won: won, points, win_rate: winRate, effectiveness };
   };
+
+  hasVersusError = !!(playersError || historyError || h2hError);
 
   if (p1Basic && history) p1Stats = { ...p1Basic, ...calculateStats(p1Id, history) };
   if (p2Basic && history) p2Stats = { ...p2Basic, ...calculateStats(p2Id, history) };
@@ -125,7 +130,7 @@ if (p1Id && p2Id && p1Id !== p2Id) {
       p1_wins: h2hData.a_wins ?? 0,
       p2_wins: h2hData.b_wins ?? 0,
       draws_against: h2hData.draws ?? 0,
-      shared_teams: h2hData.shared_teams ?? 0,
+
       last_5_outcomes: h2hData.last_5_outcomes ?? [],
     };
   }
@@ -134,6 +139,7 @@ if (p1Id && p2Id && p1Id !== p2Id) {
 ---
 
 <Main title="Versus | SGSC">
+  {hasVersusError && <ErrorRetry message="No se pudo cargar la comparativa." />}
   <Title title="Versus" subtitle="Comparativa Histórica" />
 
   <div class="card bg-base-100 border-base-200 mb-6 sm:mb-8 w-full max-w-full overflow-hidden overflow-x-hidden rounded-xl border shadow-md">
@@ -197,9 +203,9 @@ if (p1Id && p2Id && p1Id !== p2Id) {
       <div class="space-y-8">
         <div class="card bg-base-100 border-base-200 relative overflow-hidden rounded-xl border shadow-md">
           <div class="card-body p-4 text-center sm:p-8">
-            <h3 class="text-base-content/40 mb-6 text-xs font-black tracking-widest uppercase md:text-lg">
+            <h2 class="text-base-content/40 mb-6 text-xs font-black tracking-widest uppercase md:text-lg">
               Historial
-            </h3>
+            </h2>
             <div class="mx-auto flex w-full max-w-lg items-end justify-between gap-4">
               <div class="flex flex-1 flex-col items-center">
                 <div class="text-primary mb-2 text-5xl font-black sm:text-7xl" aria-label={`${h2h?.p1_wins ?? 0} victorias de ${p1Stats.nickname}`}>
@@ -286,10 +292,7 @@ if (p1Id && p2Id && p1Id !== p2Id) {
               <span class="text-primary text-3xl font-black sm:text-4xl">{sharedStats.winRate}%</span>
               <span class="text-base-content/50 text-xs font-bold uppercase">Efectividad</span>
             </div>
-            <div class="flex flex-col">
-              <span class="text-2xl font-black sm:text-3xl">{sharedStats.played > 0 ? Math.round((sharedStats.drawn / sharedStats.played) * 100) : 0}%</span>
-              <span class="text-base-content/50 text-xs font-bold uppercase">Empate %</span>
-            </div>
+
           </div>
 
           {
@@ -318,40 +321,43 @@ if (p1Id && p2Id && p1Id !== p2Id) {
         </div>
       </div>
     ) : (
-      <div class="card bg-base-100 rounded-xl p-12 text-center shadow-md">
-        <Icon name="material-symbols:compare-arrows" size={64} class="text-base-content/20 mx-auto mb-4" aria-hidden="true" />
-        <p class="text-base-content/60 font-bold">Selecciona dos jugadores y pulsa "Comparar"</p>
-      </div>
+      <EmptyState
+        icon="material-symbols:compare-arrows"
+        title="Selecciona jugadores"
+        description="Elegí dos jugadores y pulsá Comparar para ver la comparativa."
+      />
     )
   }
 </Main>
 
 <script is:inline>
-  const s1 = document.getElementById("p1-select");
-  const s2 = document.getElementById("p2-select");
-  const btn = document.getElementById("btn-compare");
+  document.addEventListener("astro:page-load", () => {
+    const s1 = document.getElementById("p1-select");
+    const s2 = document.getElementById("p2-select");
+    const btn = document.getElementById("btn-compare");
 
-  function checkValidity() {
-    if (!s1 || !s2 || !btn) return;
-    const ok = s1.value && s2.value && s1.value !== s2.value;
-    btn.disabled = !ok;
-    btn.classList.toggle("btn-disabled", !ok);
-  }
-
-  s1?.addEventListener("change", checkValidity);
-  s2?.addEventListener("change", checkValidity);
-
-  btn?.addEventListener("click", function () {
-    if (!s1 || !s2) return;
-    const v1 = s1.value;
-    const v2 = s2.value;
-    if (v1 && v2 && v1 !== v2) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("p1", v1);
-      url.searchParams.set("p2", v2);
-      window.location.href = url.toString();
+    function checkValidity() {
+      if (!s1 || !s2 || !btn) return;
+      const ok = s1.value && s2.value && s1.value !== s2.value;
+      btn.disabled = !ok;
+      btn.classList.toggle("btn-disabled", !ok);
     }
-  });
 
-  checkValidity();
+    s1?.addEventListener("change", checkValidity);
+    s2?.addEventListener("change", checkValidity);
+
+    btn?.addEventListener("click", function () {
+      if (!s1 || !s2) return;
+      const v1 = s1.value;
+      const v2 = s2.value;
+      if (v1 && v2 && v1 !== v2) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("p1", v1);
+        url.searchParams.set("p2", v2);
+        window.location.href = url.toString();
+      }
+    });
+
+    checkValidity();
+  });
 </script>

@@ -7,8 +7,8 @@ Generado el 2026-03-21. Ultima actualizacion: 2026-07-16. Reemplaza a DESIGN_STA
 - Astro 6 + Tailwind CSS 4 + DaisyUI 5
 - Iconos con astro-icon (set principal: material-symbols)
 - Fuente base UI: Sora Variable (@fontsource-variable/sora)
-- Fuente mono/countdown: Roboto Mono Variable (@fontsource-variable/roboto-mono)
-- Importadas en src/styles/global.css via @import
+- Fuente mono/countdown: Roboto Mono Variable (@fontsource-variable/roboto-mono) — NO instalada; `.font-countdown` usa monospace del sistema mientras no esté instalada (no instalar paquetes nuevos)
+- Importadas en src/styles/global.css via @import (Roboto Mono NO instalada; ver nota anterior)
 - Runtime de tema con theme-change; themes DaisyUI: light --default, dark --prefersdark
 - Init theme inline en Main.astro (lee localStorage, fallback light)
 
@@ -43,7 +43,7 @@ Norma:
 ## Tipografia
 
 - Fuente principal UI: Sora Variable
-- Fuente secundaria (countdown/datos tabulares): Roboto Mono Variable (clase .font-countdown)
+- Fuente secundaria (countdown/datos tabulares): Roboto Mono Variable (clase .font-countdown) — NO instalada; usa monospace del sistema mientras no esté instalada (no instalar paquetes nuevos)
 - Jerarquia visual predominante: titulos bold/black y labels uppercase
 - Poppins (@fontsource/poppins) instalada en package.json pero no declarada como fuente base global ni en global.css
 

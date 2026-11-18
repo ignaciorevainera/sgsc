@@ -30,7 +30,7 @@
     </div>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button>close</button>
+    <button>Cerrar</button>
   </form>
 </dialog>
 
@@ -45,15 +45,13 @@
       (document.getElementById("shortcuts-modal") as HTMLDialogElement)?.showModal();
     }
 
-    if ((e.key === "/" && !e.ctrlKey && !e.metaKey) || ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey))) {
-      if (e.key === "/" && (e.ctrlKey || e.metaKey)) return;
-      // For Ctrl+K, search modal handles itself via SearchCommandPalette; also support / here
-      if (e.key === "/" ) {
-        e.preventDefault();
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      const open = (window as any).openSearchPalette as (() => void) | undefined;
+      if (open) open();
+      else {
         (document.getElementById("search-modal") as HTMLDialogElement)?.showModal();
-        setTimeout(() => {
-          (document.getElementById("search-input") as HTMLInputElement)?.focus();
-        }, 100);
+        setTimeout(() => (document.getElementById("search-input") as HTMLInputElement)?.focus(), 100);
       }
     }
   });

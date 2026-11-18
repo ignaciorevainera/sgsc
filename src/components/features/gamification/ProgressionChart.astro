@@ -20,15 +20,21 @@ const labels = rawLabels.map((l, i) => (i > 0 && l === rawLabels[i - 1] ? "" : l
 const values = data.map((d) => d.points);
 ---
 
-<div id={id} class="h-48 w-full sm:h-64">
-  <canvas
-    id={`${id}-canvas`}
-    data-labels={JSON.stringify(labels)}
-    data-values={JSON.stringify(values)}
-    data-dates={JSON.stringify(fullDates)}
-  >
-  </canvas>
-</div>
+{data.length === 0 ? (
+  <div class="text-base-content/60 flex h-48 items-center justify-center text-sm sm:h-64">
+    Sin datos suficientes
+  </div>
+) : (
+  <div id={id} class="h-48 w-full sm:h-64">
+    <canvas
+      id={`${id}-canvas`}
+      data-labels={JSON.stringify(labels)}
+      data-values={JSON.stringify(values)}
+      data-dates={JSON.stringify(fullDates)}
+    >
+    </canvas>
+  </div>
+)}
 
 <script>
   import {
@@ -42,7 +48,7 @@ const values = data.map((d) => d.points);
     Filler,
   } from "chart.js";
   import type { ChartConfiguration } from "chart.js";
-  import { getChartTheme, onThemeChange, CHART_FONT, createChartGradient } from "@/lib/ux/chartTheme";
+  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
 
   Chart.register(
     LineController,
@@ -73,22 +79,18 @@ const values = data.map((d) => d.points);
             label: "Puntos",
             data: values,
             borderColor: theme.secondary,
-            borderWidth: 3,
-            tension: 0.4,
-            pointRadius: 3,
-            pointHoverRadius: 5,
+            borderWidth: 2,
             fill: true,
-            backgroundColor: (context) => {
-              const { ctx, chartArea } = context.chart;
-              return createChartGradient(ctx, chartArea, theme.secondary);
-            },
+            backgroundColor: withAlpha(theme.secondary, 0.12),
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600 },
+        onClick: (_event, elements) => {
+          if (elements.length > 0) window.location.href = "/matches";
+        },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -99,14 +101,10 @@ const values = data.map((d) => d.points);
         },
         scales: {
           x: {
-            grid: { color: theme.gridColor, drawOnChartArea: false },
-            border: { color: theme.gridColor },
             ticks: { color: theme.textColor, maxRotation: 0, autoSkipPadding: 16 },
           },
           y: {
             beginAtZero: true,
-            grid: { color: theme.gridColor },
-            border: { display: false },
             ticks: { color: theme.textColor, precision: 0 },
           },
         },

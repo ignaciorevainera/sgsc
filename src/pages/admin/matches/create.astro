@@ -100,7 +100,7 @@ if (Astro.request.method === "POST") {
     <div class="grid max-w-full grid-cols-1 gap-2.5 overflow-hidden sm:grid-cols-2 sm:gap-x-4">
       <div class="form-control min-w-0">
         <fieldset class="fieldset">
-          <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">Fecha del Partido</legend>
+          <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="inputDate">Fecha del Partido</label>
           <input
             type="date"
             name="date"
@@ -109,18 +109,25 @@ if (Astro.request.method === "POST") {
             required
             value={formValues.date || undefined}
             aria-invalid={fieldErrors.date ? "true" : undefined}
+            aria-describedby={fieldErrors.date ? "create-match-date-error" : undefined}
           />
-          {fieldErrors.date && <p class="text-error mt-1 text-xs">{fieldErrors.date}</p>}
+          {fieldErrors.date && (
+            <p id="create-match-date-error" class="text-error mt-1 text-xs">
+              {fieldErrors.date}
+            </p>
+          )}
         </fieldset>
       </div>
       <div class="form-control min-w-0">
         <fieldset class="fieldset">
-          <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">Sede</legend>
+          <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="inputField">Sede</label>
           <select
             name="field_id"
             id="inputField"
             class={fieldErrors.field_id ? "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3 select-error" : "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3"}
             required
+            aria-invalid={fieldErrors.field_id ? "true" : undefined}
+            aria-describedby={fieldErrors.field_id ? "create-match-field-error" : undefined}
           >
             <option disabled selected={!formValues.field_id} value="">Selecciona una cancha</option>
             {
@@ -131,7 +138,11 @@ if (Astro.request.method === "POST") {
               ))
             }
           </select>
-          {fieldErrors.field_id && <p class="text-error mt-1 text-xs">{fieldErrors.field_id}</p>}
+          {fieldErrors.field_id && (
+            <p id="create-match-field-error" class="text-error mt-1 text-xs">
+              {fieldErrors.field_id}
+            </p>
+          )}
         </fieldset>
       </div>
       <div class="form-control min-w-0 sm:col-span-2">
@@ -265,9 +276,9 @@ if (Astro.request.method === "POST") {
         class="bg-primary text-primary-content flex items-center justify-center gap-2 p-4 sm:p-5"
       >
         <Icon name="material-symbols:fact-check" size={24} />
-        <h3 class="text-lg font-black tracking-tight uppercase sm:text-xl">
+        <h2 class="text-lg font-black tracking-tight uppercase sm:text-xl">
           Confirmar Partido
-        </h3>
+        </h2>
       </div>
 
       {/* Contenido estilo MatchCard */}
@@ -324,10 +335,6 @@ if (Astro.request.method === "POST") {
                   class="relative z-10 flex flex-wrap gap-1.5"
                 >
                 </div>
-                <Icon
-                  name="material-symbols:wb-sunny"
-                  class="pointer-events-none absolute -right-4 -bottom-4 h-20 w-20 rotate-12 text-slate-300/40"
-                />
               </div>
 
               {/* Equipo Oscuro */}
@@ -341,10 +348,6 @@ if (Astro.request.method === "POST") {
                   class="relative z-10 flex flex-wrap gap-1.5"
                 >
                 </div>
-                <Icon
-                  name="material-symbols:dark-mode"
-                  class="pointer-events-none absolute -right-4 -bottom-4 h-20 w-20 -rotate-12 text-slate-700/50"
-                />
               </div>
             </div>
           </div>
@@ -356,14 +359,14 @@ if (Astro.request.method === "POST") {
         class="modal-action bg-base-200/50 m-0 flex flex-col-reverse gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
       >
         <form method="dialog" class="w-full sm:w-auto">
-          <button class="btn btn-outline btn-error w-full rounded-xl sm:w-auto">
+          <button class="btn btn-ghost w-full rounded-xl sm:w-auto">
             <Icon name="material-symbols:close" size={18} />
             Cancelar
           </button>
         </form>
         <button
           id="btnConfirm"
-          class="btn btn-success w-full rounded-xl sm:w-auto"
+          class="btn btn-primary w-full rounded-xl sm:w-auto"
         >
           <Icon name="material-symbols:save" size={20} />
           <span>Confirmar y Guardar</span>
@@ -410,7 +413,7 @@ if (Astro.request.method === "POST") {
         fieldSelect?.options[fieldSelect.selectedIndex]?.dataset.name;
 
       if (!date || !fieldName || !resultInput) {
-        alert("Por favor completa fecha, cancha y resultado.");
+        window.dispatchEvent(new CustomEvent("sgsc:toast", { detail: { type: "warning", message: "Por favor completa fecha, cancha y resultado." } }));
         return;
       }
 
@@ -429,7 +432,7 @@ if (Astro.request.method === "POST") {
         });
 
       if (lightPlayers.length === 0 || darkPlayers.length === 0) {
-        alert("Debes seleccionar jugadores para ambos equipos.");
+        window.dispatchEvent(new CustomEvent("sgsc:toast", { detail: { type: "warning", message: "Debes seleccionar jugadores para ambos equipos." } }));
         return;
       }
 
@@ -454,9 +457,7 @@ if (Astro.request.method === "POST") {
         !listDark ||
         !modal
       ) {
-        alert(
-          "No se pudo abrir la previsualización. Recarga la página e intenta nuevamente.",
-        );
+        window.dispatchEvent(new CustomEvent("sgsc:toast", { detail: { type: "error", message: "No se pudo abrir la previsualización. Recarga la página e intenta nuevamente." } }));
         return;
       }
 
@@ -499,12 +500,17 @@ if (Astro.request.method === "POST") {
 <script>
   import { normalizeQuery, comparePlayers } from "@/lib/utils/matchPlayerList";
 
-  const searchInput = document.getElementById("playerSearch") as HTMLInputElement | null;
-  const refreshBtn = document.getElementById("btnRefreshPlayers") as HTMLButtonElement | null;
-  const playerList = document.getElementById("playerList") as HTMLElement | null;
-  const emptyState = document.getElementById("playerEmptyState") as HTMLElement | null;
-  const emptyQuery = document.getElementById("playerEmptyQuery") as HTMLElement | null;
-  const countEl = document.getElementById("playerSearchCount") as HTMLElement | null;
+  function setupPlayerSearch() {
+    const root = document.getElementById("playerList");
+    if (root?.dataset.bound) return;
+    if (root) root.dataset.bound = "true";
+
+    const searchInput = document.getElementById("playerSearch") as HTMLInputElement | null;
+    const refreshBtn = document.getElementById("btnRefreshPlayers") as HTMLButtonElement | null;
+    const playerList = document.getElementById("playerList") as HTMLElement | null;
+    const emptyState = document.getElementById("playerEmptyState") as HTMLElement | null;
+    const emptyQuery = document.getElementById("playerEmptyQuery") as HTMLElement | null;
+    const countEl = document.getElementById("playerSearchCount") as HTMLElement | null;
 
   function getRows(): HTMLElement[] {
     return Array.from(document.querySelectorAll<HTMLElement>("[data-player-row]"));
@@ -571,9 +577,9 @@ if (Astro.request.method === "POST") {
             <span class="tooltip tooltip-right truncate text-xs font-bold sm:text-sm" data-tip=""></span>
             ${p.is_guest ? '<span class="badge badge-ghost badge-xs border-base-300 shrink-0 opacity-60">INV</span>' : ""}
           </div>
-          <div class="flex justify-center"><input type="radio" name="player_${p.id}" value="none" class="radio radio-xs sm:radio-sm radio-error" checked /></div>
-          <div class="flex justify-center rounded"><input type="radio" name="player_${p.id}" value="light" class="player-selector radio radio-xs sm:radio-sm radio-warning" /></div>
-          <div class="flex justify-center rounded"><input type="radio" name="player_${p.id}" value="dark" class="player-selector radio radio-xs sm:radio-sm radio-neutral dark:radio-primary" /></div>
+          <div class="flex justify-center"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="none" class="radio radio-xs sm:radio-sm radio-error" checked aria-label="Sin equipo ${p.nickname}" /></label></div>
+          <div class="flex justify-center rounded"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="light" class="player-selector radio radio-xs sm:radio-sm radio-info" aria-label="Equipo claro ${p.nickname}" /></label></div>
+          <div class="flex justify-center rounded"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="dark" class="player-selector radio radio-xs sm:radio-sm radio-neutral dark:radio-primary" aria-label="Equipo oscuro ${p.nickname}" /></label></div>
         `;
         const nickSpan = row.querySelector("span.truncate") as HTMLElement | null;
         if (nickSpan) {
@@ -607,6 +613,10 @@ if (Astro.request.method === "POST") {
       refreshBtn.classList.remove("loading");
     }
   });
+
+  }
+
+  document.addEventListener("astro:page-load", setupPlayerSearch);
 </script>
 
 

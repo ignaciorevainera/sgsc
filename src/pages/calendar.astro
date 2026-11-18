@@ -11,6 +11,7 @@ import YearStats from "@/components/features/calendar/YearStats.astro";
 import GraphLegend from "@/components/features/calendar/GraphLegend.astro";
 import MatchCard from "@/components/MatchCard.astro";
 import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 import { Icon } from "astro-icon/components";
 
 applyEdgeCache(Astro);
@@ -127,12 +128,15 @@ const stats = getYearStats(yearMatches, selectedYear);
         </div>
 
         <div data-year-section={selectedYear}>
+          {yearMatches.length === 0 ? (
+            <EmptyState icon="material-symbols:event-busy" title="Sin partidos" description={`No hay partidos registrados en ${selectedYear}.`} />
+          ) : (
           <div class="card bg-base-100 border-base-200 rounded-xl border p-4 shadow-md sm:p-6">
             <ContributionGraph weeks={weeks} year={selectedYear} />
 
             <div class="mt-4 flex flex-col gap-4">
               <GraphLegend />
-              <YearStats stats={stats} year={selectedYear} />
+              <YearStats stats={stats} />
             </div>
           </div>
 
@@ -148,6 +152,7 @@ const stats = getYearStats(yearMatches, selectedYear);
               ))}
             </div>
           </div>
+          )}
         </div>
       </>
     )
@@ -160,6 +165,7 @@ const stats = getYearStats(yearMatches, selectedYear);
     if (!detailPanel) return;
 
     document.querySelectorAll<HTMLButtonElement>("button[data-has-match='true']").forEach((btn) => {
+      btn.setAttribute("aria-expanded", "false");
       btn.addEventListener("click", () => {
         const matchId = btn.dataset.matchId;
         if (!matchId) return;
@@ -171,15 +177,19 @@ const stats = getYearStats(yearMatches, selectedYear);
           !detailPanel.classList.contains("hidden") &&
           !target.classList.contains("hidden");
 
+        document.querySelectorAll<HTMLButtonElement>("button[data-has-match='true']").forEach((b) => b.setAttribute("aria-expanded", "false"));
+
         if (isCurrentlyOpen) {
           target.classList.add("hidden");
           detailPanel.classList.add("hidden");
+          btn.setAttribute("aria-expanded", "false");
         } else {
           detailPanel.querySelectorAll("[data-match-detail]").forEach((el) => {
             el.classList.add("hidden");
           });
           target.classList.remove("hidden");
           detailPanel.classList.remove("hidden");
+          btn.setAttribute("aria-expanded", "true");
           detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
       });

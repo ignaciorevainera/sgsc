@@ -34,7 +34,12 @@ const { message, retryHref } = Astro.props;
 </div>
 
 <script>
-  document.querySelectorAll("[data-retry-reload]").forEach((btn) => {
-    btn.addEventListener("click", () => window.location.reload());
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll("[data-retry-reload]").forEach((btn) => {
+      const el = btn as HTMLElement;
+      if (el.dataset.bound) return;
+      el.dataset.bound = "true";
+      el.addEventListener("click", () => window.location.reload());
+    });
   });
 </script>

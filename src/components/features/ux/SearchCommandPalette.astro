@@ -34,7 +34,7 @@ const { items = [] } = Astro.props;
     </div>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button>close</button>
+    <button>Cerrar</button>
   </form>
 </dialog>
 
@@ -183,9 +183,12 @@ const { items = [] } = Astro.props;
     }
 
     if (!isLoaded) {
+      if (resultsDiv) {
+        resultsDiv.innerHTML = `<div class="flex items-center justify-center gap-2 p-6 text-sm text-base-content/60"><span class="loading loading-spinner loading-sm"></span>Cargando...</div>`;
+      }
       loadItems().then(() => {
         const currentInput = getInput();
-        if (currentInput?.value) renderResults(currentInput.value);
+        renderResults(currentInput?.value || query || "");
       });
       return;
     }
@@ -258,6 +261,19 @@ const { items = [] } = Astro.props;
       if (currentInput) currentInput.value = "";
       renderResults("");
     });
+
+    modal.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const anchors = Array.from(resultsDiv?.querySelectorAll("a[data-id]") ?? []);
+      if (anchors.length === 0) return;
+      e.preventDefault();
+      const idx = anchors.indexOf(document.activeElement as any);
+      const next =
+        e.key === "ArrowDown"
+          ? (idx + 1) % anchors.length
+          : (idx - 1 + anchors.length) % anchors.length;
+      (anchors[next] as HTMLElement).focus();
+    });
   }
 
   function openModal() {
@@ -296,6 +312,8 @@ const { items = [] } = Astro.props;
     }
   });
 
+  (window as any).openSearchPalette = openModal;
+
   setupSearchModal();
   initHeaderSearchBtn();
 
@@ -304,6 +322,7 @@ const { items = [] } = Astro.props;
     if (modal?.open) {
       modal.close();
     }
+    (window as any).openSearchPalette = openModal;
     setupSearchModal();
     initHeaderSearchBtn();
   });

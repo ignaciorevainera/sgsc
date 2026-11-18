@@ -41,10 +41,10 @@ const surfaceLabels: Record<FieldSurface, string> = {
   {/* Nombre de la Cancha */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-name`}>
         Nombre de la Cancha
         <span class="text-error font-bold"> *</span>
-      </legend>
+      </label>
       <input
         type="text"
         name="name"
@@ -69,10 +69,10 @@ const surfaceLabels: Record<FieldSurface, string> = {
   {/* Ciudad / Localidad */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-city`}>
         Ciudad / Localidad
         <span class="text-error font-bold"> *</span>
-      </legend>
+      </label>
       <input
         type="text"
         name="city"
@@ -97,10 +97,10 @@ const surfaceLabels: Record<FieldSurface, string> = {
   {/* Dirección */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-address`}>
         Dirección
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="text"
@@ -111,6 +111,7 @@ const surfaceLabels: Record<FieldSurface, string> = {
           class={inputClass("address", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           placeholder="Ej: Av. del Libertador 1234"
           aria-invalid={err("address") ? "true" : undefined}
+          aria-describedby={err("address") ? `${idPrefix}-address-error` : undefined}
         />
         <button
           type="button"
@@ -122,22 +123,27 @@ const surfaceLabels: Record<FieldSurface, string> = {
           ✕
         </button>
       </div>
-      {err("address") && <p class="text-error mt-1 text-xs">{err("address")}</p>}
+      {err("address") && (
+        <p id={`${idPrefix}-address-error`} class="text-error mt-1 text-xs">
+          {err("address")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   {/* Superficie */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-surface`}>
         Superficie
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <select
         name="surface"
         id={`${idPrefix}-surface`}
         class={inputClass("surface", "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
         aria-invalid={err("surface") ? "true" : undefined}
+        aria-describedby={err("surface") ? `${idPrefix}-surface-error` : undefined}
       >
         <option value="" selected={!values.surface}>
           Seleccionar superficie...
@@ -148,17 +154,21 @@ const surfaceLabels: Record<FieldSurface, string> = {
           </option>
         ))}
       </select>
-      {err("surface") && <p class="text-error mt-1 text-xs">{err("surface")}</p>}
+      {err("surface") && (
+        <p id={`${idPrefix}-surface-error`} class="text-error mt-1 text-xs">
+          {err("surface")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   {/* Teléfono / Contacto */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-phone`}>
         Teléfono / WhatsApp
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="tel"
@@ -169,6 +179,7 @@ const surfaceLabels: Record<FieldSurface, string> = {
           class={inputClass("phone", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           placeholder="Ej: +54 9 11 1234 5678"
           aria-invalid={err("phone") ? "true" : undefined}
+          aria-describedby={err("phone") ? `${idPrefix}-phone-error` : undefined}
         />
         <button
           type="button"
@@ -180,17 +191,21 @@ const surfaceLabels: Record<FieldSurface, string> = {
           ✕
         </button>
       </div>
-      {err("phone") && <p class="text-error mt-1 text-xs">{err("phone")}</p>}
+      {err("phone") && (
+        <p id={`${idPrefix}-phone-error`} class="text-error mt-1 text-xs">
+          {err("phone")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   {/* Enlace Google Maps */}
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-maps-url`}>
         Enlace Google Maps
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="url"
@@ -200,6 +215,9 @@ const surfaceLabels: Record<FieldSurface, string> = {
           class={inputClass("google_maps_url", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           placeholder="https://maps.app.goo.gl/..."
           aria-invalid={err("google_maps_url") ? "true" : undefined}
+          aria-describedby={
+            err("google_maps_url") ? `${idPrefix}-maps-url-error` : undefined
+          }
         />
         <button
           type="button"
@@ -212,7 +230,9 @@ const surfaceLabels: Record<FieldSurface, string> = {
         </button>
       </div>
       {err("google_maps_url") && (
-        <p class="text-error mt-1 text-xs">{err("google_maps_url")}</p>
+        <p id={`${idPrefix}-maps-url-error`} class="text-error mt-1 text-xs">
+          {err("google_maps_url")}
+        </p>
       )}
     </fieldset>
   </div>
@@ -232,4 +252,22 @@ const surfaceLabels: Record<FieldSurface, string> = {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }
   });
+
+  function setupFieldFormSubmit() {
+    document
+      .querySelectorAll<HTMLButtonElement>('button[type="submit"][form]')
+      .forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "true";
+        const form = document.getElementById(btn.getAttribute("form") ?? "");
+        form?.addEventListener("submit", () => {
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+        });
+      });
+  }
+
+  document.addEventListener("astro:page-load", setupFieldFormSubmit);
 </script>

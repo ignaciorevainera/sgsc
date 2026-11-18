@@ -7,11 +7,13 @@ import BadgeGrid from "@/components/features/gamification/BadgeGrid.astro";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
 import { Icon } from "astro-icon/components";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 
 const supabase = createAstroSupabase(Astro);
 const playerId = Astro.url.searchParams.get("player");
 
-const { data: players } = await supabase
+const { data: players, error: playersError } = await supabase
   .from("players")
   .select("id, nickname")
   .eq("is_active", true)
@@ -31,6 +33,7 @@ if (playerId) {
 ---
 
 <Main title="Buscar Medallas | SGSC">
+  {playersError && <ErrorRetry message="No se pudo cargar la lista de jugadores." />}
   <Title title="Medallas" subtitle="Buscador por Jugador" />
 
   <div class="mb-8 flex justify-center">
@@ -64,7 +67,15 @@ if (playerId) {
     </>
   )}
 
-  {!result && (
+  {playerId && !result && !playersError && (
+    <EmptyState
+      icon="material-symbols:person-search"
+      title="Jugador no encontrado"
+      description="No se encontraron medallas para el jugador seleccionado."
+    />
+  )}
+
+  {!playerId && !playersError && (
     <p class="text-base-content/60 text-center text-sm">Selecciona un jugador para ver sus medallas.</p>
   )}
 </Main>

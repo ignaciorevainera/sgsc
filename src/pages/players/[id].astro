@@ -4,7 +4,7 @@ applyEdgeCache(Astro);
 
 import { createAstroSupabase } from "@/lib/supabase";
 import { serializeJsonLd } from "@/lib/utils/security";
-import { formatDate,
+import {
   calculateAge,
   getCurrentYear,
   getSafeDate,
@@ -26,7 +26,7 @@ import { computeBestWorstMonth } from "@/lib/stats/temporal";
 import { computeSynergy } from "@/lib/stats/synergy";
 import { toOutcome } from "@/lib/stats/types";
 import type { Outcome, MatchOutcomeInput } from "@/lib/stats/types";
-import { getOutcomeConfig } from "@/lib/stats/outcomes";
+
 import StreakBadge from "@/components/features/stats/StreakBadge.astro";
 import FormGraph from "@/components/features/stats/FormGraph.astro";
 import ClutchMeter from "@/components/features/stats/ClutchMeter.astro";
@@ -39,6 +39,7 @@ import InfoCard from "@/components/players/InfoCard.astro";
 import PlayerFutCard from "@/components/players/PlayerFutCard.astro";
 import Breadcrumb from "@/components/features/ux/Breadcrumb.astro";
 import ShareButtons from "@/components/features/ux/ShareButtons.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
 
 const supabase = createAstroSupabase(Astro);
 const { id } = Astro.params;
@@ -48,13 +49,13 @@ if (!id) return Astro.redirect("/players");
 const currentYear = getCurrentYear();
 
 const [
-  { data: playerInfo },
-  { data: playerStats },
-  { data: yearlyStats },
-  { data: allStats },
-  { data: allPlayerMatches },
-  { count: activePlayerCount },
-  { data: seasonTotals },
+  { data: playerInfo, error: playerInfoError },
+  { data: playerStats, error: playerStatsError },
+  { data: yearlyStats, error: yearlyStatsError },
+  { data: allStats, error: allStatsError },
+  { data: allPlayerMatches, error: allPlayerMatchesError },
+  { count: activePlayerCount, error: activePlayerCountError },
+  { data: seasonTotals, error: seasonTotalsError },
 ] = await Promise.all([
   supabase
     .from("players")
@@ -104,7 +105,21 @@ const [
 
 const seasonTotalMatches = seasonTotals?.total_matches ?? 0;
 
-if (!playerStats) return Astro.redirect("/players");
+const hasPlayerError = !!(
+  playerInfoError ||
+  playerStatsError ||
+  yearlyStatsError ||
+  allStatsError ||
+  allPlayerMatchesError ||
+  activePlayerCountError ||
+  seasonTotalsError
+);
+
+if (playerStatsError) {
+  // fall through to render ErrorRetry
+} else if (!playerStats) {
+  return Astro.redirect("/players");
+}
 
 const allHistory = allPlayerMatches ?? [];
 const allMatchEntries = allHistory.map((m) => ({
@@ -137,14 +152,14 @@ const { data: teammateRows } = myMatchIds.length > 0
 const player = {
   birth_date: playerInfo?.birth_date ?? null,
   preferred_foot: playerInfo?.preferred_foot ?? null,
-  ...playerStats,
-  nickname: playerStats.nickname ?? "Jugador",
-  matches_played: playerStats.matches_played ?? 0,
-  wins: playerStats.wins ?? 0,
-  draws: playerStats.draws ?? 0,
-  losses: playerStats.losses ?? 0,
-  points: playerStats.points ?? 0,
-  win_pct: playerStats.win_pct ?? 0,
+  ...(playerStats ?? {}),
+  nickname: playerStats?.nickname ?? "Jugador",
+  matches_played: playerStats?.matches_played ?? 0,
+  wins: playerStats?.wins ?? 0,
+  draws: playerStats?.draws ?? 0,
+  losses: playerStats?.losses ?? 0,
+  points: playerStats?.points ?? 0,
+  win_pct: playerStats?.win_pct ?? 0,
 };
 
 const clubAverageWinPct = allStats
@@ -173,9 +188,6 @@ const draw_pct =
 const loss_pct =
   totalMatches > 0 ? Math.round((player.losses / totalMatches) * 100) : 0;
 
-const light_apps = allHistory?.filter((m) => m.team === "light").length || 0;
-const dark_apps = allHistory?.filter((m) => m.team === "dark").length || 0;
-
 // Sede más frecuente
 const fieldCounts: Record<string, number> = {};
 allHistory?.forEach((m) => {
@@ -197,29 +209,7 @@ const dominantFootLabel = player.preferred_foot
   ? footMap[player.preferred_foot]
   : null;
 
-// Últimos 5 partidos
-interface RecentMatch {
-  date: string;
-  fieldName: string;
-  outcome: Outcome;
-}
-
-const recentMatches: RecentMatch[] =
-  allHistory?.slice(0, 5).map((mp): RecentMatch => {
-    const m = getMatchData(mp.matches);
-    if (!m)
-      return {
-        date: `${getCurrentYear()}-01-01`,
-        fieldName: "-",
-        outcome: "L",
-      };
-
-    return {
-      date: m.date,
-      fieldName: m.fields?.name || "-",
-      outcome: toOutcome(mp.team, m.result),
-    };
-  }) || [];
+// (recent matches list removed; form shown in Tendencia/FormGraph)
 
 const { bestPartner, nemesis } = calculateHeadToHead(
   id,
@@ -393,6 +383,9 @@ const jsonLd = {
 ---
 
 <Main title={`${player.nickname} | SGSC`}>
+  {hasPlayerError && <ErrorRetry message="No se pudo cargar el perfil del jugador." />}
+  {!hasPlayerError && (
+  <>
   <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
   <Breadcrumb pathname={Astro.url.pathname} playerNickname={player.nickname} />
   <!-- Banner Principal del Jugador -->
@@ -436,7 +429,7 @@ const jsonLd = {
             {
               dominantFootLabel && (
                 <span
-                  class={`badge badge-soft gap-1.5 py-3 text-xs font-bold uppercase ${player.preferred_foot === "right" ? "badge-error" : player.preferred_foot === "left" ? "badge-info" : "badge-accent"}`}
+                  class={`badge gap-1.5 py-3 text-xs font-bold uppercase ${player.preferred_foot === "right" ? "badge-success" : player.preferred_foot === "left" ? "badge-neutral" : "badge-warning"}`}
                 >
                   <Icon
                     name="material-symbols:barefoot"
@@ -467,27 +460,15 @@ const jsonLd = {
       <div
         class="border-base-200 mt-2 flex min-w-52 flex-col items-center gap-3 border-t pt-6 lg:mt-0 lg:h-auto lg:items-end lg:self-stretch lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
       >
-        <a
-          href={`/badges/search?player=${id}`}
-          class="flex items-center gap-1.5 text-xs font-black tracking-widest uppercase opacity-40 transition-opacity hover:opacity-70"
-        >
-          <Icon name="material-symbols:rewarded-ads" size={14} />
-          Reconocimientos
-          <Icon
-            name="material-symbols:arrow-forward"
-            size={12}
-            class="hidden sm:inline"
-          />
-        </a>
-
         <div class="flex flex-col items-center gap-3 lg:items-end">
           <BadgeShowcase earned={badges.earned} />
-          <a href={`/players/${id}/badges`} class="text-xs font-bold tracking-widest uppercase opacity-40 transition-opacity hover:opacity-70">
+          <a href={`/players/${id}/badges`} class="text-xs font-bold tracking-widest uppercase text-base-content/70 transition-opacity hover:opacity-100">
             Ver todas las medallas
           </a>
         </div>
       </div>
     </div>
+  </div>
   </div>
 
   <div class="flex justify-end mb-4">
@@ -498,37 +479,42 @@ const jsonLd = {
   </div>
 
   <!-- Bento Grid de Estadísticas (Mobile-First) -->
-  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-12">
     <!-- Puntos Totales -->
-    <div class="col-span-2 sm:col-span-4 lg:col-span-4">
+    <div class="col-span-2 sm:col-span-2 lg:col-span-6">
       <div
-        class="card bg-base-100 border-warning/50 rounded-xl border p-4 shadow-md"
+        class="card bg-base-100 border-base-200 h-full rounded-xl border p-4 shadow-md sm:p-5"
       >
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-black tracking-widest uppercase opacity-50">
-              Puntos Totales
-            </p>
-            <div class="flex items-baseline gap-1">
-              <span class="text-warning text-4xl font-black sm:text-5xl"
-                >{player.points}</span
-              >
-              <span class="text-sm font-bold opacity-40">pts</span>
+        <div class="flex h-full flex-col justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <div class="bg-warning/10 text-warning rounded-lg p-2">
+              <Icon name="material-symbols:trophy" size={20} />
             </div>
+            <span class="text-xs font-bold tracking-wider uppercase opacity-60">
+              Puntos Totales
+            </span>
           </div>
-          <div class="bg-warning/10 text-warning rounded-xl p-3">
-            <Icon name="material-symbols:trophy" size={32} />
+          <div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-warning text-5xl font-black">
+                {player.points}
+              </span>
+              <span class="text-2xl font-bold opacity-40">pts</span>
+            </div>
+            <p class="mt-1 text-xs opacity-50">
+              Media: {totalMatches > 0 ? Math.round(player.points / totalMatches) : 0} pts por partido
+            </p>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Efectividad - Card Grande -->
-    <div class="col-span-2 row-span-2">
+    <div class="col-span-2 sm:col-span-2 lg:col-span-6">
       <div
         class="card bg-base-100 border-base-200 h-full rounded-xl border p-4 shadow-md sm:p-5"
       >
-        <div class="flex h-full flex-col justify-between">
+        <div class="flex h-full flex-col justify-between gap-4 sm:flex-row sm:items-center sm:gap-6">
           <div>
             <div class="mb-4 flex items-center gap-2">
               <div class="bg-primary/10 text-primary rounded-lg p-2">
@@ -548,7 +534,7 @@ const jsonLd = {
             </p>
           </div>
 
-          <div class="mt-4">
+          <div class="flex-1">
             <div class="bg-base-200 relative h-3 overflow-hidden rounded-full">
               <div
                 class="border-base-content/30 absolute top-0 bottom-0 z-10 border-r-2 border-dashed"
@@ -573,7 +559,7 @@ const jsonLd = {
     </div>
 
     <!-- Partidos Jugados -->
-    <div class="col-span-1">
+    <div class="col-span-1 sm:col-span-1 lg:col-span-3">
       <StatCard
         value={totalMatches}
         label="Partidos"
@@ -582,7 +568,7 @@ const jsonLd = {
     </div>
 
     <!-- Victorias -->
-    <div class="col-span-1">
+    <div class="col-span-1 sm:col-span-1 lg:col-span-3">
       <StatCard
         value={player.wins}
         label="Victorias"
@@ -593,7 +579,7 @@ const jsonLd = {
     </div>
 
     <!-- Empates -->
-    <div class="col-span-1">
+    <div class="col-span-1 sm:col-span-1 lg:col-span-3">
       <StatCard
         value={player.draws}
         label="Empates"
@@ -604,7 +590,7 @@ const jsonLd = {
     </div>
 
     <!-- Derrotas -->
-    <div class="col-span-1">
+    <div class="col-span-1 sm:col-span-1 lg:col-span-3">
       <StatCard
         value={player.losses}
         label="Derrotas"
@@ -615,7 +601,7 @@ const jsonLd = {
     </div>
 
     <!-- Mejor Socio -->
-    <div class="col-span-2 sm:col-span-2 lg:col-span-3">
+    <div class="col-span-2 sm:col-span-2 lg:col-span-4">
       <InfoCard
         label="Mejor Socio"
         icon="material-symbols:handshake"
@@ -639,7 +625,7 @@ const jsonLd = {
     </div>
 
     <!-- Némesis -->
-    <div class="col-span-2 sm:col-span-2 lg:col-span-3">
+    <div class="col-span-2 sm:col-span-2 lg:col-span-4">
       <InfoCard label="Némesis" icon="material-symbols:swords" color="error">
         {
           nemesis ? (
@@ -658,7 +644,7 @@ const jsonLd = {
     </div>
 
     <!-- Cancha Favorita -->
-    <div class="col-span-2 lg:col-span-3">
+    <div class="col-span-2 sm:col-span-4 lg:col-span-4">
       <InfoCard
         label="Cancha Favorita"
         icon="material-symbols:stadium-rounded"
@@ -668,50 +654,8 @@ const jsonLd = {
       </InfoCard>
     </div>
 
-    <!-- Preferencia de Camiseta -->
-    <div class="col-span-2 lg:col-span-3">
-      <div
-        class="card bg-base-100 border-base-200 h-full rounded-xl border p-4 shadow-md"
-      >
-        <div class="flex h-full items-center gap-3">
-          <div class="bg-base-200 shrink-0 rounded-xl p-3">
-            <Icon
-              name="material-symbols:apparel"
-              size={28}
-              class="opacity-50"
-            />
-          </div>
-          <div class="flex flex-1 items-center justify-center gap-4">
-            <div class="flex flex-col items-center text-center">
-              <div class="flex items-center justify-center gap-1">
-                <Icon
-                  name="material-symbols:wb-sunny"
-                  size={16}
-                  class="text-amber-400"
-                />
-                <span class="text-xl font-black">{light_apps}</span>
-              </div>
-              <span class="text-xs font-bold uppercase opacity-40">Claro</span>
-            </div>
-            <div class="divider divider-horizontal"></div>
-            <div class="flex flex-col items-center text-center">
-              <div class="flex items-center justify-center gap-1">
-                <Icon
-                  name="material-symbols:dark-mode"
-                  size={16}
-                  class="text-slate-500"
-                />
-                <span class="text-xl font-black">{dark_apps}</span>
-              </div>
-              <span class="text-xs font-bold uppercase opacity-40">Oscuro</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Comparativa Claro vs Oscuro -->
-    <div class="col-span-2 sm:col-span-4 lg:col-span-6">
+    <div class="col-span-2 sm:col-span-4 lg:col-span-12">
       <div
         class="card bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md"
       >
@@ -768,7 +712,7 @@ const jsonLd = {
                   Rinde mejor de Claro
                 </span>
               ) : statsOscuro.winRate > statsClaro.winRate + 5 ? (
-                <span class="badge badge-neutral gap-2 font-bold text-white">
+                <span class="badge badge-neutral gap-2 font-bold">
                   <Icon name="material-symbols:dark-mode" />
                   Rinde mejor de Oscuro
                 </span>
@@ -784,7 +728,7 @@ const jsonLd = {
     </div>
 
     <!-- Gráfico Histórico -->
-    <div class="col-span-2 lg:col-span-3">
+    <div class="col-span-2 sm:col-span-4 lg:col-span-12">
       <div
         class="card bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md"
       >
@@ -814,7 +758,7 @@ const jsonLd = {
       </div>
     </div>
     <!-- Gráfico Mensual -->
-    <div class="col-span-2 lg:col-span-3">
+    <div class="col-span-2 sm:col-span-4 lg:col-span-12">
       <div
         class="card bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md"
       >
@@ -837,6 +781,7 @@ const jsonLd = {
               id="month-chart-canvas"
               data-labels={JSON.stringify(monthsLabels)}
               data-values={JSON.stringify(pointsByMonth)}
+              data-year={targetYear}
             >
             </canvas>
           </div>
@@ -845,7 +790,7 @@ const jsonLd = {
     </div>
 
     <!-- Rendimiento Anual -->
-    <div class="col-span-2 sm:col-span-4 lg:col-span-4">
+    <div class="col-span-2 sm:col-span-4 lg:col-span-12">
       <div
         class="card bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md"
       >
@@ -869,148 +814,47 @@ const jsonLd = {
           />
         </div>
         <div class="overflow-x-auto">
-          <div class="grid min-w-96 grid-cols-7 text-xs font-bold uppercase">
-            <!-- Header -->
-            <div class="bg-base-200/50 sticky top-0 py-2 pl-4">Año</div>
-            <div
-              class="bg-base-200/50 text-primary sticky top-0 py-2 text-center"
-            >
-              PTS
-            </div>
-            <div class="bg-base-200/50 sticky top-0 py-2 text-center">PJ</div>
-            <div
-              class="bg-base-200/50 text-success sticky top-0 py-2 text-center"
-            >
-              G
-            </div>
-            <div
-              class="bg-base-200/50 text-warning sticky top-0 py-2 text-center"
-            >
-              E
-            </div>
-            <div
-              class="bg-base-200/50 text-error sticky top-0 py-2 text-center"
-            >
-              P
-            </div>
-            <div class="bg-base-200/50 sticky top-0 py-2 pr-4 text-center">
-              %
-            </div>
-
-            <!-- Body -->
-            {
-              yearlyStats?.map((s) => (
-                <>
-                  <div class="hover:bg-base-200/30 py-2 pl-4 text-xs font-bold normal-case">
-                    {s.year}
-                  </div>
-                  <div class="text-primary hover:bg-base-200/30 py-2 text-center text-xs font-black normal-case">
-                    {s.points}
-                  </div>
-                  <div class="hover:bg-base-200/30 py-2 text-center text-xs normal-case opacity-70">
-                    {s.matches_played}
-                  </div>
-                  <div class="hover:bg-base-200/30 py-2 text-center text-xs normal-case opacity-70">
-                    {s.wins}
-                  </div>
-                  <div class="hover:bg-base-200/30 py-2 text-center text-xs normal-case opacity-50">
-                    {s.draws}
-                  </div>
-                  <div class="hover:bg-base-200/30 py-2 text-center text-xs normal-case opacity-50">
-                    {s.losses}
-                  </div>
-                  <div class="hover:bg-base-200/30 py-2 pr-4 text-center text-xs font-semibold normal-case">
-                    {Math.round(s.win_pct || 0)}%
-                  </div>
-                </>
-              ))
-            }
-            {
-              (!yearlyStats || yearlyStats.length === 0) && (
-                <div class="col-span-7 py-6 text-center text-xs normal-case italic opacity-50">
-                  Sin registros históricos
-                </div>
-              )
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Forma Reciente -->
-    <div class="col-span-2 sm:col-span-4 lg:col-span-2">
-      <div
-        class="card bg-base-100 border-base-200 overflow-hidden rounded-xl border shadow-md"
-      >
-        <div
-          class="bg-base-200/50 border-base-200 flex items-center justify-between border-b px-4 py-3"
-        >
-          <div class="flex items-center gap-2">
-            <Icon
-              name="material-symbols:trending-up"
-              size={18}
-              class="opacity-50"
-            />
-            <span class="text-xs font-bold tracking-wider uppercase"
-              >Forma Reciente</span
-            >
-          </div>
-          <div class="flex gap-1">
-            {
-              recentMatches
-                ?.slice(0, 5)
-                .map((match) => (
-                  <div
-                    class={`h-2 w-2 rounded-full ${match.outcome === "W" ? "bg-success" : match.outcome === "D" ? "bg-warning" : "bg-error"}`}
-                  />
+          <table class="min-w-full text-xs">
+            <thead>
+              <tr class="bg-base-200/50 text-xs font-bold uppercase">
+                <th class="py-2 pl-4 text-left">Año</th>
+                <th class="text-primary py-2 text-center">PTS</th>
+                <th class="py-2 text-center">PJ</th>
+                <th class="text-success py-2 text-center">G</th>
+                <th class="text-warning py-2 text-center">E</th>
+                <th class="text-error py-2 text-center">P</th>
+                <th class="py-2 pr-4 text-center">%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                yearlyStats?.map((s) => (
+                  <tr class="hover:bg-base-200/30">
+                    <td class="py-2 pl-4 text-xs font-bold">{s.year}</td>
+                    <td class="text-primary py-2 text-center text-xs font-black">{s.points}</td>
+                    <td class="py-2 text-center text-xs opacity-70">{s.matches_played}</td>
+                    <td class="py-2 text-center text-xs opacity-70">{s.wins}</td>
+                    <td class="py-2 text-center text-xs opacity-50">{s.draws}</td>
+                    <td class="py-2 text-center text-xs opacity-50">{s.losses}</td>
+                    <td class="py-2 pr-4 text-center text-xs font-semibold">{Math.round(s.win_pct || 0)}%</td>
+                  </tr>
                 ))
-            }
-          </div>
-        </div>
-        <div class="divide-base-200 divide-y">
-          {
-            recentMatches?.map((match) => {
-              const config = getOutcomeConfig(match.outcome);
-              return (
-                <div class="hover:bg-base-200/30 flex items-center gap-3 px-4 py-2.5">
-                  <div
-                    class={`flex h-8 w-8 items-center justify-center rounded-lg ${config.bg} ${config.color} shrink-0`}
-                  >
-                    <Icon name={config.icon} size={16} />
-                  </div>
-                  <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <time
-                        datetime={match.date}
-                        class="block text-xs font-bold opacity-80"
-                      >
-                        {formatDate(match.date, "medium")}
-                      </time>
-                      <span class="block truncate text-xs font-bold uppercase opacity-40">
-                        {match.fieldName}
-                      </span>
-                    </div>
-                    <div
-                      class={`badge badge-sm ${config.bg} ${config.color} border-none font-black uppercase`}
-                    >
-                      {config.label}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          }
-          {
-            (!recentMatches || recentMatches.length === 0) && (
-              <div class="text-base-content/60 p-4 text-center text-xs">
-                Sin partidos recientes
-              </div>
-            )
-          }
+              }
+              {
+                (!yearlyStats || yearlyStats.length === 0) && (
+                  <tr>
+                    <td colspan="7" class="py-6 text-center text-xs italic opacity-50">
+                      Sin registros históricos
+                    </td>
+                  </tr>
+                )
+              }
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
+
   </div>
 
   <!-- Métricas avanzadas -->
@@ -1091,6 +935,8 @@ const jsonLd = {
       </div>
     </div>
   </section>
+  </>
+  )}
 </Main>
 
 <script>
@@ -1107,7 +953,7 @@ const jsonLd = {
     Filler,
   } from "chart.js";
   import type { ChartConfiguration } from "chart.js";
-  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT, createChartGradient } from "@/lib/ux/chartTheme";
+  import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
 
   Chart.register(
     LineController,
@@ -1134,27 +980,25 @@ const jsonLd = {
             label: "Puntos",
             data: JSON.parse(canvas.dataset.values ?? "[]"),
             backgroundColor: withAlpha(theme.warning, 0.85),
-            hoverBackgroundColor: theme.warning,
-            borderRadius: 4,
-            barPercentage: 0.5,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600 },
+        onClick: (_event, elements, chart) => {
+          if (elements.length > 0) {
+            const label = chart.data.labels?.[elements[0].index];
+            if (label) window.location.href = `/ranking?season=${label}`;
+          }
+        },
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            grid: { display: false },
-            border: { color: theme.gridColor },
             ticks: { color: theme.textColor },
           },
           y: {
             beginAtZero: true,
-            grid: { color: theme.gridColor, tickBorderDash: [4, 4] },
-            border: { display: false },
             ticks: { color: theme.textColor, precision: 0 },
           },
         },
@@ -1174,14 +1018,8 @@ const jsonLd = {
             label: "Puntos",
             data: JSON.parse(canvas.dataset.values ?? "[]"),
             borderColor: theme.secondary,
-            backgroundColor: (context) => {
-              const { ctx, chartArea } = context.chart;
-              return createChartGradient(ctx, chartArea, theme.secondary);
-            },
-            borderWidth: 3,
-            tension: 0.4,
-            pointRadius: 3,
-            pointHoverRadius: 5,
+            backgroundColor: withAlpha(theme.secondary, 0.12),
+            borderWidth: 2,
             fill: true,
           },
         ],
@@ -1189,18 +1027,22 @@ const jsonLd = {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600 },
+        onClick: (_event, elements) => {
+          if (elements.length > 0) {
+            const month = elements[0].index + 1;
+            const year = canvas.dataset.year;
+            window.location.href = year
+              ? `/calendar?year=${year}&month=${month}`
+              : `/calendar?month=${month}`;
+          }
+        },
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            grid: { display: false },
-            border: { color: theme.gridColor },
             ticks: { color: theme.textColor },
           },
           y: {
             beginAtZero: true,
-            grid: { color: theme.gridColor, tickBorderDash: [4, 4] },
-            border: { display: false },
             ticks: { color: theme.textColor, precision: 0 },
           },
         },

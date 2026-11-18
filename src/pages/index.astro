@@ -54,31 +54,28 @@ const hasConnectionError = !!(lastMatchError || topPlayersError);
 
 const features = [
   {
-    title: "Tabla de Posiciones",
-    kicker: "Competencia",
-    description: "Mira quién lidera el torneo y la lucha por el campeonato.",
-    icon: "material-symbols:trophy",
-    href: "/ranking",
-    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    ring: "group-hover:ring-amber-500/30",
+    title: "Versus",
+    description: "Compara el rendimiento de dos jugadores cara a cara.",
+    icon: "material-symbols:compare-arrows",
+    href: "/versus",
+    color: "bg-secondary/10 text-secondary",
+    ring: "group-hover:ring-secondary/30",
   },
   {
     title: "Salón de la Fama",
-    kicker: "Historia",
     description: "Los récords históricos y leyendas del club.",
     icon: "material-symbols:workspace-premium",
     href: "/hall-of-fame",
-    color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-    ring: "group-hover:ring-purple-500/30",
+    color: "bg-accent/10 text-accent",
+    ring: "group-hover:ring-accent/30",
   },
   {
     title: "Plantel de Jugadores",
-    kicker: "Equipo",
     description: "Perfiles detallados y estadísticas individuales.",
     icon: "material-symbols:groups",
     href: "/players",
-    color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-    ring: "group-hover:ring-blue-500/30",
+    color: "bg-info/10 text-info",
+    ring: "group-hover:ring-info/30",
   },
 ];
 ---
@@ -100,7 +97,7 @@ const features = [
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-9">
       <!-- Líderes: 5 columnas en desktop -->
-      <div class="lg:col-span-3">
+      <div class="lg:col-span-4">
         <div class="mb-4 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <span
@@ -113,7 +110,7 @@ const features = [
               Líderes {currentYear}
             </h2>
           </div>
-          <a href="/ranking" class="btn btn-ghost btn-xs">
+          <a href="/ranking" class="btn btn-ghost btn-sm">
             Tabla
             <Icon
               name="material-symbols:arrow-forward"
@@ -138,7 +135,7 @@ const features = [
                     >
                       <div class="flex items-center gap-4">
                         <div
-                          class={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${index === 0 ? "bg-amber-100 text-amber-700 ring-2 ring-amber-400" : ""} ${index === 1 ? "bg-slate-100 text-slate-600 ring-2 ring-slate-300" : ""} ${index === 2 ? "bg-orange-100 text-orange-700 ring-2 ring-orange-300" : ""} `}
+                          class={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${index === 0 ? "bg-warning/20 text-warning ring-2 ring-warning" : ""} ${index === 1 ? "bg-base-300 text-base-content ring-2 ring-base-content/30" : ""} ${index === 2 ? "bg-bronze/20 text-bronze ring-2 ring-bronze" : ""} `}
                         >
                           {index + 1}
                         </div>
@@ -175,7 +172,7 @@ const features = [
       </div>
 
       <!-- Último Resultado: 6 columnas en desktop -->
-      <div class="flex flex-col lg:col-span-6">
+      <div class="flex flex-col lg:col-span-5">
         <div class="mb-4 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <span
@@ -188,7 +185,7 @@ const features = [
               Último resultado
             </h2>
           </div>
-          <a href="/matches" class="btn btn-ghost btn-xs">
+          <a href="/matches" class="btn btn-ghost btn-sm">
             Historial
             <Icon
               name="material-symbols:arrow-forward"
@@ -224,7 +221,7 @@ const features = [
           <a
             href={feature.href}
             class={`card bg-base-100 border-base-200 group rounded-xl border shadow-md ring-1 ring-transparent transition-all hover:-translate-y-1 hover:shadow-lg lg:col-span-3 ${feature.ring}`}
-            aria-label={`${feature.kicker}: ${feature.title}. ${feature.description}`}
+            aria-label={`${feature.title}. ${feature.description}`}
           >
             <div class="card-body gap-3">
               <div class="flex items-start justify-between">
@@ -242,12 +239,9 @@ const features = [
                 />
               </div>
               <div>
-                <p class="text-base-content/60 text-[11px] font-bold tracking-[0.18em] uppercase">
-                  {feature.kicker}
-                </p>
-                <h3 class="text-lg leading-snug font-extrabold tracking-tight group-hover:text-primary transition-colors">
+                <h2 class="text-lg leading-snug font-extrabold tracking-tight group-hover:text-primary transition-colors">
                   {feature.title}
-                </h3>
+                </h2>
               </div>
               <p class="text-base-content/60 text-sm">{feature.description}</p>
             </div>
@@ -255,24 +249,6 @@ const features = [
         ))
       }
 
-      <!-- Info Alert: 9 columnas -->
-      <div
-        class="alert bg-primary/5 border-base-200 text-base-content rounded-xl border shadow-md lg:col-span-9"
-        role="note"
-      >
-        <Icon
-          name="material-symbols:info-outline"
-          class="text-primary"
-          size={24}
-          aria-hidden="true"
-        />
-        <div>
-          <h3 class="text-primary font-bold">¿Cuándo se juega?</h3>
-          <p class="text-base-content/60 text-xs">
-            Organiza el próximo partido desde el grupo de WhatsApp oficial.
-          </p>
-        </div>
-      </div>
     </div>
   </section>
 </Main>

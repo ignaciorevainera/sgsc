@@ -59,8 +59,6 @@ describe("SvgSprites & SvgIcon Optimization (PERF-ASSET-01)", () => {
     expect(content).toContain("import SvgIcon from");
     expect(content).toMatch(/<SvgIcon[^>]*name="calendar-today"/);
     expect(content).toMatch(/<SvgIcon[^>]*name="location-on"/);
-    expect(content).toMatch(/<SvgIcon[^>]*name="wb-sunny"/);
-    expect(content).toMatch(/<SvgIcon[^>]*name="dark-mode"/);
     expect(content).toMatch(/<SvgIcon[^>]*name="play-circle"/);
     expect(content).not.toContain('name="material-symbols:calendar-today"');
     expect(content).not.toContain('name="material-symbols:location-on"');

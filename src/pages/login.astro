@@ -60,16 +60,6 @@ if (Astro.request.method === "POST") {
   <div class="mx-auto w-full max-w-sm">
     <div class="card bg-base-100 border-base-200 rounded-xl border shadow-md">
       <div class="card-body p-4 sm:p-8">
-        {/* Icono decorativo */}
-        <div class="mb-4 flex justify-center sm:mb-6">
-          <div class="avatar placeholder">
-            <div
-              class="bg-primary text-primary-content flex w-14 items-center justify-center rounded-full shadow-md sm:w-16"
-            >
-              <Icon name="material-symbols:lock" size={28} />
-            </div>
-          </div>
-        </div>
 
         {/* Alerta de error */}
         {
@@ -99,7 +89,7 @@ if (Astro.request.method === "POST") {
                 aria-describedby="email-hint"
               />
             </div>
-            <div id="email-hint" class="validator-hint hidden">
+            <div id="email-hint" class="validator-hint">
               Ingrese un correo electrónico válido
             </div>
           </div>
@@ -121,7 +111,11 @@ if (Astro.request.method === "POST") {
                 placeholder="Contraseña"
                 required
                 autocomplete="current-password"
+                aria-describedby="password-hint"
               />
+            </div>
+            <div id="password-hint" class="validator-hint">
+              Ingrese su contraseña
             </div>
           </div>
 
@@ -133,16 +127,13 @@ if (Astro.request.method === "POST") {
           </div>
         </form>
 
-        <div class="divider mt-6 mb-0 text-xs opacity-30 sm:mt-8 sm:text-xs">
-          SGSC V1.0
-        </div>
       </div>
     </div>
 
     <div class="mt-6 text-center sm:mt-8">
       <a
         href="/"
-        class="btn btn-ghost btn-xs sm:btn-sm rounded-xl opacity-50 hover:opacity-100"
+        class="btn btn-ghost btn-sm rounded-xl text-base-content/70 hover:text-base-content"
       >
         <Icon name="material-symbols:arrow-back" size={16} /> Volver al inicio
       </a>

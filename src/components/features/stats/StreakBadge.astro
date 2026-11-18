@@ -19,14 +19,14 @@ const icon =
   "material-symbols:balance";
 
 const color =
-  info.currentType === "W" ? "text-success" :
-  info.currentType === "L" ? "text-error" :
-  "text-warning";
+  info.currentType === "W" ? "badge-success" :
+  info.currentType === "L" ? "badge-error" :
+  "badge-warning";
 ---
 
 {
   info.currentLength > 0 && (
-    <span class:list={["badge badge-soft gap-1.5 py-3 text-xs font-black uppercase", color]}>
+    <span class:list={["badge gap-1.5 py-3 text-xs font-black uppercase", color]}>
       <Icon name={icon} size={14} aria-hidden="true" />
       {info.currentLength} {label}
     </span>

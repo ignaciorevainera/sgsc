@@ -33,15 +33,16 @@ const legendClass =
 <div class="grid max-w-full grid-cols-2 gap-2.5 overflow-hidden sm:gap-4">
   <div class="form-control col-span-2 min-w-0">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-nickname`}>
         Apodo
         {
           requiredNickname && <span class="text-error font-bold"> *</span>
         }
-      </legend>
+      </label>
       <input
         type="text"
         name="nickname"
+        id={`${idPrefix}-nickname`}
         required={requiredNickname}
         minlength="2"
         maxlength="50"
@@ -49,26 +50,35 @@ const legendClass =
         class={inputClass("nickname", "input input-sm sm:input-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
         placeholder="Ej: Messi"
         aria-invalid={err("nickname") ? "true" : undefined}
+        aria-describedby={err("nickname") ? `${idPrefix}-nickname-error` : undefined}
       />
-      {err("nickname") && <p class="text-error mt-1 text-xs">{err("nickname")}</p>}
+      {err("nickname") && (
+        <p id={`${idPrefix}-nickname-error`} class="text-error mt-1 text-xs">
+          {err("nickname")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   <div class="form-control col-span-1 min-w-0">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-first-name`}>
         Nombre
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="text"
           name="first_name"
+          id={`${idPrefix}-first-name`}
           maxlength="100"
           value={values.first_name || ""}
           class={inputClass("first_name", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           placeholder="Lionel"
           aria-invalid={err("first_name") ? "true" : undefined}
+          aria-describedby={
+            err("first_name") ? `${idPrefix}-first-name-error` : undefined
+          }
         />
         <button
           type="button"
@@ -80,25 +90,33 @@ const legendClass =
           ✕
         </button>
       </div>
-      {err("first_name") && <p class="text-error mt-1 text-xs">{err("first_name")}</p>}
+      {err("first_name") && (
+        <p id={`${idPrefix}-first-name-error`} class="text-error mt-1 text-xs">
+          {err("first_name")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   <div class="form-control col-span-1 min-w-0">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-last-name`}>
         Apellido
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="text"
           name="last_name"
+          id={`${idPrefix}-last-name`}
           maxlength="100"
           value={values.last_name || ""}
           class={inputClass("last_name", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           placeholder="Messi"
           aria-invalid={err("last_name") ? "true" : undefined}
+          aria-describedby={
+            err("last_name") ? `${idPrefix}-last-name-error` : undefined
+          }
         />
         <button
           type="button"
@@ -110,23 +128,31 @@ const legendClass =
           ✕
         </button>
       </div>
-      {err("last_name") && <p class="text-error mt-1 text-xs">{err("last_name")}</p>}
+      {err("last_name") && (
+        <p id={`${idPrefix}-last-name-error`} class="text-error mt-1 text-xs">
+          {err("last_name")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>
+      <label class={legendClass} for={`${idPrefix}-birth-date`}>
         Fecha Nacimiento
         <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-      </legend>
+      </label>
       <div class="flex w-full max-w-full gap-2">
         <input
           type="date"
           name="birth_date"
+          id={`${idPrefix}-birth-date`}
           value={values.birth_date || ""}
           class={inputClass("birth_date", "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3")}
           aria-invalid={err("birth_date") ? "true" : undefined}
+          aria-describedby={
+            err("birth_date") ? `${idPrefix}-birth-date-error` : undefined
+          }
         />
         <button
           type="button"
@@ -138,16 +164,27 @@ const legendClass =
           ✕
         </button>
       </div>
-      {err("birth_date") && <p class="text-error mt-1 text-xs">{err("birth_date")}</p>}
+      {err("birth_date") && (
+        <p id={`${idPrefix}-birth-date-error`} class="text-error mt-1 text-xs">
+          {err("birth_date")}
+        </p>
+      )}
     </fieldset>
   </div>
 
   <div class="form-control col-span-2 min-w-0 sm:col-span-1">
     <fieldset class="fieldset">
-      <legend class={legendClass}>Pie Habil</legend>
+      <label class={legendClass} for={`${idPrefix}-preferred-foot`}>
+        Pie Habil
+      </label>
       <select
         name="preferred_foot"
+        id={`${idPrefix}-preferred-foot`}
         class={inputClass("preferred_foot", "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3")}
+        aria-invalid={err("preferred_foot") ? "true" : undefined}
+        aria-describedby={
+          err("preferred_foot") ? `${idPrefix}-preferred-foot-error` : undefined
+        }
       >
         <option value="" selected={!values.preferred_foot}>
           No especificado
@@ -162,7 +199,14 @@ const legendClass =
           Ambidiestro
         </option>
       </select>
-      {err("preferred_foot") && <p class="text-error mt-1 text-xs">{err("preferred_foot")}</p>}
+      {err("preferred_foot") && (
+        <p
+          id={`${idPrefix}-preferred-foot-error`}
+          class="text-error mt-1 text-xs"
+        >
+          {err("preferred_foot")}
+        </p>
+      )}
     </fieldset>
   </div>
 

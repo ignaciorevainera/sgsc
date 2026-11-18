@@ -1,5 +1,6 @@
 ---
 import TableWrapper from "@/components/shared/TableWrapper.astro";
+import { Icon } from "astro-icon/components";
 
 const { players, showDetails } = Astro.props;
 
@@ -24,11 +25,11 @@ const responsiveClass = showDetails ? "" : "hidden sm:table-cell";
 const getPodiumClass = (index: number) => {
   switch (index) {
     case 0:
-      return "bg-amber-500/10";
+      return "bg-warning/10";
     case 1:
-      return "bg-slate-400/10";
+      return "bg-base-300/10";
     case 2:
-      return "bg-amber-700/10";
+      return "bg-bronze/10";
     default:
       return "";
   }
@@ -49,7 +50,7 @@ const getPodiumClass = (index: number) => {
     >
       <tr>
         <th scope="col" abbr="Posición">#</th>
-        <th scope="col" class="text-left">Jugador</th>
+        <th scope="col" class="sticky left-0 z-20 bg-base-200 text-left">Jugador</th>
 
         <th
           scope="col"
@@ -116,15 +117,15 @@ const getPodiumClass = (index: number) => {
               class={`hover text-center text-xs transition-colors sm:text-sm ${getPodiumClass(index)}`}
             >
               <td class="font-bold">
-                {index === 0 && <span class="text-base lg:text-lg">🥇</span>}
-                {index === 1 && <span class="text-base lg:text-lg">🥈</span>}
-                {index === 2 && <span class="text-base lg:text-lg">🥉</span>}
+                {index === 0 && <Icon name="material-symbols:trophy" class="text-warning" size={18} />}
+                {index === 1 && <Icon name="material-symbols:workspace-premium" class="text-base-content/60" size={18} />}
+                {index === 2 && <Icon name="material-symbols:workspace-premium" class="text-bronze" size={18} />}
                 {index > 2 && (
                   <span class="text-base-content/60">{index + 1}</span>
                 )}
               </td>
 
-              <td class="text-left">
+              <td class="sticky left-0 z-10 bg-base-100 text-left">
                 <a
                   href={`/players/${player.player_id}`}
                   class="hover:text-primary font-medium transition-colors hover:underline"

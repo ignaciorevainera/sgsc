@@ -84,7 +84,7 @@ if (Astro.request.method === "POST") {
 
       <a
         href="/admin/fields"
-        class="btn btn-outline btn-error btn-sm sm:btn-md min-h-[44px] w-full rounded-xl sm:flex-1"
+        class="btn btn-ghost btn-sm sm:btn-md min-h-[44px] w-full rounded-xl sm:flex-1"
       >
         <Icon name="material-symbols:arrow-back" size={18} aria-hidden="true" />
         Cancelar
@@ -92,3 +92,21 @@ if (Astro.request.method === "POST") {
     </div>
   </div>
 </Main>
+
+<script>
+  function setupFieldCreate() {
+    const form = document.getElementById("fieldForm") as HTMLFormElement | null;
+    form?.addEventListener("submit", () => {
+      const submitBtn = document.querySelector(
+        'button[type="submit"][form="fieldForm"]',
+      ) as HTMLButtonElement | null;
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML =
+          '<span class="loading loading-spinner loading-sm"></span> Guardando...';
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupFieldCreate);
+</script>

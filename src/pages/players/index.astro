@@ -6,7 +6,6 @@ applyEdgeCache(Astro);
 import { createAstroSupabase } from "@/lib/supabase";
 import { getFilters, clearFilters } from "@/lib/ux/filters";
 import type { PlayerFilters } from "@/lib/ux/types";
-import Alert from "@/components/shared/Alert.astro";
 import EmptyState from "@/components/features/ux/EmptyState.astro";
 import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
 import FilterBar from "@/components/features/ux/FilterBar.astro";
@@ -112,9 +111,10 @@ const clearUrl = clearedUrl.pathname + clearedUrl.search;
 
   {
     !hasError && !hasPlayers && !filters.search && (
-      <Alert
-        type="warning"
-        message="No hay jugadores registrados en el sistema."
+      <EmptyState
+        icon="material-symbols:group-off"
+        title="Sin jugadores"
+        description="No hay jugadores registrados en el sistema."
       />
     )
   }

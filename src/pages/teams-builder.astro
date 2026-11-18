@@ -8,11 +8,13 @@ import Card from "@/components/shared/Card.astro";
 import { Icon } from "astro-icon/components";
 import PlayerSelectCard from "@/components/teams/PlayerSelectCard.astro";
 import ActionBar from "@/components/teams/ActionBar.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 
 const supabase = createAstroSupabase(Astro);
 
 // 1. Obtenemos TODOS los jugadores
-const { data: allPlayers } = await supabase
+const { data: allPlayers, error: allPlayersError } = await supabase
   .from("view_player_stats_all_time")
   .select("player_id, nickname, win_pct, matches_played, points, is_guest");
 
@@ -37,6 +39,9 @@ const playersData = sortedPlayers.map((p) => ({
   isGuest: Boolean(p.is_guest),
 }));
 
+const hasTeamsBuilderError = !!allPlayersError;
+const hasTeamsBuilderPlayers = !hasTeamsBuilderError && playersData.length > 0;
+
 // Contadores
 const totalPlayers = playersData.length;
 const guestPlayers = playersData.filter((p) => p.isGuest).length;
@@ -49,7 +54,10 @@ const clubPlayers = totalPlayers - guestPlayers;
     subtitle="Selecciona a los convocados y arma equipos balanceados"
   />
 
-  <div id="squad-builder" class="relative w-full max-w-full space-y-4 overflow-hidden sm:space-y-6">
+  {hasTeamsBuilderError && <ErrorRetry message="No se pudo cargar el armador de equipos." />}
+  {!hasTeamsBuilderError && !hasTeamsBuilderPlayers && <EmptyState icon="material-symbols:group-off" title="Sin jugadores" description="No hay jugadores disponibles." />}
+  {hasTeamsBuilderPlayers && (
+  <div id="squad-builder" class="relative w-full max-w-full space-y-4  sm:space-y-6">
     <div
       id="validation-banner"
       role="alert"
@@ -113,7 +121,9 @@ const clubPlayers = totalPlayers - guestPlayers;
         {/* Botón Reset */}
         <button
           id="reset-btn"
-          class="btn btn-error btn-xs btn-disabled sm:btn-sm min-h-11 gap-1 rounded-xl transition-all duration-200"
+          type="button"
+          disabled
+          class="btn btn-error btn-xs sm:btn-sm min-h-11 gap-1 rounded-xl transition-all duration-200"
           aria-label="Limpiar selección"
         >
           <Icon name="material-symbols:refresh" size={16} />
@@ -125,16 +135,16 @@ const clubPlayers = totalPlayers - guestPlayers;
 
     {/* Stats Rápidas */}
     <div
-      class="text-base-content/50 flex max-w-full flex-wrap justify-center gap-2.5 overflow-hidden px-2 text-[10px] font-bold tracking-wider uppercase sm:gap-4 sm:text-xs"
+      class="text-base-content/50 flex max-w-full flex-wrap justify-center gap-2.5  px-2 text-[10px] font-bold tracking-wider uppercase sm:gap-4 sm:text-xs"
     >
       <span>{clubPlayers} Socios</span>
       <span class="opacity-30">•</span>
-      <span>{guestPlayers} Invitados</span>
+      <span>{guestPlayers} Invitados extra</span>
     </div>
 
     {/* Grid de Jugadores */}
     <div
-      class="mb-6 grid w-full max-w-full grid-cols-2 gap-2.5 overflow-hidden sm:mb-10 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+      class="mb-6 grid w-full max-w-full grid-cols-2 gap-2.5  sm:mb-10 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
     >
       {
         playersData.map((player) => (
@@ -161,7 +171,7 @@ const clubPlayers = totalPlayers - guestPlayers;
 
       {/* Contenedor de Equipos */}
       <div
-        class="grid w-full max-w-full grid-cols-1 gap-2.5 overflow-hidden sm:gap-4 md:grid-cols-2 md:gap-6"
+        class="grid w-full max-w-full grid-cols-1 gap-2.5  sm:gap-4 md:grid-cols-2 md:gap-6"
         id="teams-container"
       >
       </div>
@@ -181,14 +191,19 @@ const clubPlayers = totalPlayers - guestPlayers;
           class="btn btn-success btn-sm sm:btn-md min-h-[44px] w-full gap-2 rounded-xl font-bold tracking-wider text-white uppercase shadow-md transition-all duration-200 hover:scale-[1.02] sm:w-auto"
         >
           <Icon name="material-symbols:share" size={20} />
-          Compartir en WhatsApp
+          <span id="copy-btn-label">Compartir en WhatsApp</span>
         </button>
       </div>
     </section>
   </div>
+  )}
 
-  {/* Action Bar (fixed bottom) */}
-  <ActionBar />
+  {hasTeamsBuilderPlayers && (
+    <>
+      {/* Action Bar (fixed bottom) */}
+      <ActionBar />
+    </>
+  )}
 </Main>
 
 <script
@@ -199,5 +214,10 @@ const clubPlayers = totalPlayers - guestPlayers;
 
 <script>
   import { initTeamsBuilder } from "@/lib/ux/teamsBuilderClient";
-  initTeamsBuilder();
+  document.addEventListener("astro:page-load", () => {
+    const root = document.getElementById("squad-builder");
+    if (root?.dataset.bound) return;
+    if (root) root.dataset.bound = "true";
+    initTeamsBuilder();
+  });
 </script>

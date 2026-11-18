@@ -12,8 +12,6 @@ export function initTeamsBuilder(): void {
 
   const cards = document.querySelectorAll<HTMLElement>(".player-card");
   const counterBadge = document.getElementById("counter-badge");
-  const totalCounterBadge = document.getElementById("total-counter-badge");
-  const totalCounter = document.getElementById("total-counter");
   const guestDisplay = document.getElementById("guest-counter-display");
   const actionBar = document.getElementById("action-bar");
   const resetBtn = document.getElementById("reset-btn") as HTMLButtonElement | null;
@@ -98,30 +96,21 @@ export function initTeamsBuilder(): void {
       }
     }
 
-    if (guestDisplay) guestDisplay.textContent = String(guestCount);
-    if (totalCounter) totalCounter.textContent = String(total);
-
-    if (totalCounterBadge) {
-      totalCounterBadge.textContent = String(total);
-      if (total >= minPlayers) {
-        totalCounterBadge.classList.remove("bg-base-300", "text-base-content");
-        totalCounterBadge.classList.add("bg-primary", "text-primary-content");
-      } else {
-        totalCounterBadge.classList.remove("bg-primary", "text-primary-content");
-        totalCounterBadge.classList.add("bg-base-300", "text-base-content");
-      }
+    const actionBarCounter = document.getElementById("actionbar-counter");
+    if (actionBarCounter) {
+      actionBarCounter.textContent = `${total} / ${minPlayers}`;
+      actionBarCounter.classList.toggle("badge-primary", total >= minPlayers);
+      actionBarCounter.classList.toggle("badge-neutral", total < minPlayers);
     }
+
+    if (guestDisplay) guestDisplay.textContent = String(guestCount);
 
     if (generateBtn) {
       generateBtn.disabled = total < minPlayers;
     }
 
     if (resetBtn) {
-      if (total > 0) {
-        resetBtn.classList.remove("btn-disabled");
-      } else {
-        resetBtn.classList.add("btn-disabled");
-      }
+      resetBtn.disabled = total <= 0;
     }
   }
 
@@ -134,27 +123,9 @@ export function initTeamsBuilder(): void {
       banner.textContent = message;
       banner.classList.remove("hidden");
     }
-    let toast = document.getElementById("builder-toast");
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "builder-toast";
-      toast.className = "toast toast-bottom toast-center fixed z-50 mb-16 pointer-events-none";
-      document.body.appendChild(toast);
-    }
-
-    const alertBox = document.createElement("div");
-    alertBox.setAttribute("role", "alert");
-    alertBox.className = "alert alert-warning pointer-events-auto rounded-xl shadow-lg text-xs font-bold sm:text-sm";
-    const textSpan = document.createElement("span");
-    textSpan.textContent = message;
-    alertBox.appendChild(textSpan);
-
-    toast.textContent = "";
-    toast.appendChild(alertBox);
 
     validationTimer = setTimeout(() => {
       if (banner) banner.classList.add("hidden");
-      if (toast) toast.textContent = "";
     }, 4000);
   }
 
@@ -341,12 +312,13 @@ export function initTeamsBuilder(): void {
       try {
         await navigator.clipboard.writeText(textToCopy);
 
-        const originalLabel = copyBtn.textContent || "Copiar";
-        copyBtn.textContent = "✓ ¡Copiado!";
+        const labelEl = document.getElementById("copy-btn-label") as HTMLElement | null;
+       const originalLabel = labelEl?.textContent || "Copiar";
+        if (labelEl) labelEl.textContent = "✓ ¡Copiado!";
         copyBtn.classList.replace("btn-success", "btn-neutral");
 
         setTimeout(() => {
-          copyBtn.textContent = originalLabel;
+          if (labelEl) labelEl.textContent = originalLabel;
           copyBtn.classList.replace("btn-neutral", "btn-success");
         }, 2000);
       } catch (err) {

@@ -102,6 +102,7 @@ const { data: matches, error } = await supabase
                     size={20}
                     class="text-yellow-500"
                   />
+                  <span class="sr-only">Empate</span>
                 </span>
               )}
               {match.result === "light" && (
@@ -111,6 +112,7 @@ const { data: matches, error } = await supabase
                     size={20}
                     class="text-slate-500"
                   />
+                  <span class="sr-only">Ganó Claro</span>
                 </span>
               )}
               {match.result === "dark" && (
@@ -120,6 +122,7 @@ const { data: matches, error } = await supabase
                     size={20}
                     class="text-base-content/80"
                   />
+                  <span class="sr-only">Ganó Oscuro</span>
                 </span>
               )}
             </div>
@@ -131,7 +134,7 @@ const { data: matches, error } = await supabase
                   href={match.video_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-success hover:text-success-content transition-colors"
+                  class="text-success hover:text-success-content transition-colors flex items-center justify-center min-h-11 min-w-11"
                   title="Ver video del partido"
                 >
                   <Icon name="material-symbols:play-circle" size={20} />
@@ -147,10 +150,12 @@ const { data: matches, error } = await supabase
             <div class="flex justify-center">
               <a
                 href={`/admin/matches/edit/${match.id}`}
-                class="text-info hover:text-info-content transition-colors"
+                class="text-info hover:text-info-content transition-colors flex items-center justify-center min-h-11 min-w-11"
                 title="Editar partido"
+                aria-label={`Editar partido ${match.id}`}
               >
                 <Icon name="material-symbols:edit" size={20} />
+                <span class="sr-only">Editar partido</span>
               </a>
             </div>
           </div>

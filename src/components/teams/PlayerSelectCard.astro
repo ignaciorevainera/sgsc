@@ -14,7 +14,7 @@ const initial = name.charAt(0).toUpperCase();
 ---
 
 <div
-  class="player-card group card bg-base-100 border-base-200 hover:border-primary/40 data-selected:border-primary data-selected:ring-primary data-selected:ring-offset-base-100 relative flex min-h-32 cursor-pointer flex-col items-center justify-start gap-2 rounded-xl border p-3 shadow-md transition-transform duration-100 ease-out will-change-transform select-none hover:-translate-y-1 hover:shadow-lg active:scale-95 data-selected:z-10 data-selected:scale-[1.02] data-selected:shadow-xl data-selected:ring-2 data-selected:ring-offset-2 sm:min-h-36 sm:p-4"
+  class="player-card group card bg-base-100 border-base-200 hover:border-primary/40 data-selected:border-primary data-selected:outline-primary relative flex min-h-32 cursor-pointer flex-col items-center justify-start gap-2 rounded-xl border p-3 shadow-md transition-colors duration-100 ease-out select-none hover:shadow-lg active:scale-95 data-selected:z-10 data-selected:shadow-xl data-selected:outline-2 data-selected:-outline-offset-2 sm:min-h-36 sm:p-4"
   data-id={id}
   data-rating={rating}
   data-name={name}
@@ -25,14 +25,14 @@ const initial = name.charAt(0).toUpperCase();
 >
   {/* Overlay para transición de color instantánea */}
   <div
-    class="bg-primary pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-75 ease-out group-data-selected:opacity-100"
+    class="player-overlay bg-primary pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-75 ease-out group-data-selected:opacity-100"
     aria-hidden="true"
   >
   </div>
 
   {/* Avatar */}
   <div
-    class="group-data-selected:ring-offset-primary relative z-10 transition-transform duration-100 ease-out group-hover:scale-105 group-data-selected:rounded-full group-data-selected:ring-2 group-data-selected:ring-white/50 group-data-selected:ring-offset-2"
+    class="group-data-selected:ring-offset-primary relative z-10 group-data-selected:rounded-full group-data-selected:ring-2 group-data-selected:ring-white/50"
   >
     <Avatar initial={initial} size="md" ring={false} />
   </div>
@@ -67,8 +67,12 @@ const initial = name.charAt(0).toUpperCase();
 
 <style>
   .player-card {
-    transform: translateZ(0);
     backface-visibility: hidden;
+    border-radius: 0.75rem;
+  }
+
+  .player-card .player-overlay {
+    border-radius: inherit;
   }
 
   .player-card:active {

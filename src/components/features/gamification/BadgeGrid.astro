@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import BadgeCard from "./BadgeCard.astro";
 import type { PlayerBadges } from "@/lib/gamification/badges";
 import { TIER_STYLES } from "@/lib/gamification/types";
@@ -24,13 +25,14 @@ const groups = [
 ---
 
 <div class="space-y-4">
-  <form class="flex flex-wrap justify-center gap-2" id="badge-filter">
-    <button type="reset" class="btn btn-ghost btn-sm md:btn-md rounded-xl">
+  <form class="flex max-w-full flex-nowrap gap-2 overflow-x-auto pb-1" id="badge-filter">
+    <button type="reset" class="btn btn-ghost btn-sm md:btn-md shrink-0 rounded-xl">
       Todas
     </button>
     {groups.map((g) => (
-      <label class="btn btn-sm md:btn-md has-checked:btn-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 cursor-pointer rounded-xl">
+      <label class="btn btn-sm md:btn-md has-checked:btn-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 shrink-0 cursor-pointer rounded-xl">
         <input type="checkbox" class="sr-only" name="badge-group" value={g.id} aria-label={g.label} />
+        <Icon name="material-symbols:check" size={14} class="hidden has-checked:inline-block" aria-hidden="true" />
         {g.label}
       </label>
     ))}

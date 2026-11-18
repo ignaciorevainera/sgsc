@@ -83,13 +83,13 @@ const attendance = attendancePct === null ? null : Math.round(attendancePct);
         <dd class="text-base-content text-lg font-black sm:text-xl">{matchesPlayed}</dd>
       </div>
       <div>
-        <dt class="text-success text-[11px] font-bold uppercase sm:text-xs">{isList ? "Gan" : "G"}</dt>
+        <dt class="text-success text-[11px] font-bold uppercase sm:text-xs">G</dt>
         <dd class="text-success text-lg font-black sm:text-xl">{wins}</dd>
       </div>
       {isList ? (
         <>
           <div>
-            <dt class="text-error text-[11px] font-bold uppercase sm:text-xs">D</dt>
+            <dt class="text-error text-[11px] font-bold uppercase sm:text-xs">P</dt>
             <dd class="text-error text-lg font-black sm:text-xl">{losses ?? "—"}</dd>
           </div>
           <div>
@@ -111,7 +111,7 @@ const attendance = attendancePct === null ? null : Math.round(attendancePct);
 
     {
       href && (
-        <span class="text-primary mt-3 flex items-center gap-1 text-xs font-bold tracking-widest uppercase opacity-0 transition-opacity duration-200 group-hover:opacity-70">
+        <span class="text-primary mt-3 flex items-center gap-1 text-xs font-bold tracking-widest uppercase">
           {hintLabel}
           <Icon name="material-symbols:arrow-forward" size={12} aria-hidden="true" />
         </span>

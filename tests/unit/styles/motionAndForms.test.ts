@@ -18,10 +18,10 @@ describe("Motion and Form Accessibility (UX-10)", () => {
     expect(content).toMatch(/<label for="password"[^>]*>Contraseña<\/label>/);
   });
 
-  it("global.css does not disable scrollbars globally with scrollbar-width: none", () => {
+  it("html hides the scrollbar globally without reserving a gutter", () => {
     const file = resolve(process.cwd(), "src/styles/global.css");
     const content = readFileSync(file, "utf-8");
-    expect(content).not.toMatch(/scrollbar-width:\s*none;/);
-    expect(content).not.toMatch(/display:\s*none;/);
+    expect(content).toMatch(/html\s*\{[^}]*scrollbar-width:\s*none/s);
+    expect(content).toMatch(/html::-webkit-scrollbar\s*\{[^}]*display:\s*none/s);
   });
 });

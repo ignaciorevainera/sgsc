@@ -19,6 +19,7 @@
 
 @theme {
   --font-sans: "Sora Variable", "Sora Fallback", system-ui, sans-serif;
+  --color-bronze: #cd7f32;
 }
 
 [role="button"] {
@@ -44,4 +45,16 @@
 :is(.input, .select, .textarea):focus,
 :is(.input, .select, .textarea):focus-within {
   outline: none;
+}
+
+:is(.input, .select, .textarea):focus {
+  border-color: var(--color-primary);
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }

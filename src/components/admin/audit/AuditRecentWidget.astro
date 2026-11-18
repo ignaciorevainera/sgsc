@@ -22,16 +22,13 @@ const { entries } = Astro.props;
         <Icon name="material-symbols:history" class="w-5 h-5" />
       </div>
       <div>
-        <h3 class="font-bold text-base text-base-content leading-tight">Últimos Cambios</h3>
+        <h2 class="font-bold text-base text-base-content leading-tight">Últimos Cambios</h2>
         <p class="text-xs text-base-content/60">Auditoría reciente de la plataforma</p>
       </div>
     </div>
-    <a
-      href="/admin/audit"
-      class="btn btn-ghost btn-xs text-primary gap-1 font-semibold hover:bg-primary/10"
-    >
-      <span>Ver historial</span>
-      <Icon name="material-symbols:arrow-forward" class="w-3.5 h-3.5" />
+    <a href="/admin/audit" class="btn btn-ghost btn-xs text-primary gap-1">
+      Ver todos
+      <Icon name="material-symbols:arrow-forward-rounded" class="w-3.5 h-3.5" />
     </a>
   </div>
 
@@ -44,17 +41,22 @@ const { entries } = Astro.props;
       {entries.map((entry) => {
         const tableMeta = getTableMeta(entry.table_name);
         const actionMeta = getActionMeta(entry.action);
+        const rawData = entry.new_data ?? entry.old_data;
+        const entityData =
+          rawData && typeof rawData === "object" && !Array.isArray(rawData)
+            ? (rawData as Record<string, any>)
+            : null;
         const entityTitle = getEntityDisplay(
           entry.table_name,
           entry.record_id,
-          (entry.new_data ?? entry.old_data) as Record<string, any>,
+          entityData,
         );
         const dateStr = formatAuditDate(entry.created_at);
 
         return (
           <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-base-200/40 hover:bg-base-200/70 transition-colors">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class={`badge ${actionMeta.badgeClass} badge-xs p-1 text-white shrink-0`}>
+              <span class={`badge ${actionMeta.badgeClass} badge-xs p-1 shrink-0 ${actionMeta.badgeClass === "badge-warning" ? "" : "text-white"}`}>
                 <Icon name={actionMeta.icon} class="w-2.5 h-2.5" />
               </span>
               <div class="min-w-0">
@@ -62,7 +64,7 @@ const { entries } = Astro.props;
                   <span class="text-xs font-bold text-base-content truncate">
                     {entityTitle}
                   </span>
-                  <span class={`badge ${tableMeta.badgeClass} badge-xs text-white`}>
+                  <span class={`badge ${tableMeta.badgeClass} badge-xs ${tableMeta.badgeClass === "badge-warning" ? "" : "text-white"}`}>
                     {tableMeta.label}
                   </span>
                 </div>
@@ -80,13 +82,5 @@ const { entries } = Astro.props;
     </div>
   )}
 
-  <div class="mt-4 pt-3 border-t border-base-200 text-center">
-    <a
-      href="/admin/audit"
-      class="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
-    >
-      <span>Explorar registros completos con comparativa de cambios</span>
-      <Icon name="material-symbols:arrow-forward" class="w-3.5 h-3.5" />
-    </a>
-  </div>
+
 </div>

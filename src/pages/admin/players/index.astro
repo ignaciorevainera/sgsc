@@ -84,7 +84,9 @@ const { data: players, error } = await supabase
                     name="material-symbols:footprint"
                     class="text-info"
                     size={20}
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Pierna: Diestro</span>
                 </span>
               )}
               {player.preferred_foot === "left" && (
@@ -93,7 +95,9 @@ const { data: players, error } = await supabase
                     name="material-symbols:footprint"
                     class="scale-x-[-1] transform text-success"
                     size={20}
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Pierna: Zurdo</span>
                 </span>
               )}
               {player.preferred_foot === "both" && (
@@ -102,7 +106,9 @@ const { data: players, error } = await supabase
                     name="material-symbols:steps"
                     class="text-secondary"
                     size={20}
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Pierna: Ambidiestro</span>
                 </span>
               )}
               {!player.preferred_foot && (
@@ -118,7 +124,9 @@ const { data: players, error } = await supabase
                     name="material-symbols:check-circle"
                     class="text-success"
                     size={20}
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Estado: Activo</span>
                 </span>
               ) : (
                 <span class="tooltip" data-tip="Inactivo">
@@ -126,7 +134,9 @@ const { data: players, error } = await supabase
                     name="material-symbols:cancel"
                     class="text-error"
                     size={20}
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Estado: Inactivo</span>
                 </span>
               )}
             </div>

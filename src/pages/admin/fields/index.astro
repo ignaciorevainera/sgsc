@@ -176,7 +176,7 @@ const surfaceLabels: Record<string, string> = {
                   <div class="flex items-center justify-end gap-1">
                     <a
                       href={`/admin/fields/edit/${f.id}`}
-                      class="btn btn-ghost btn-xs sm:btn-sm btn-square text-info"
+                      class="btn btn-ghost btn-xs sm:btn-sm btn-square text-info min-h-11 min-w-11"
                       aria-label={`Editar cancha ${f.name}`}
                       title="Editar cancha"
                     >
@@ -186,7 +186,7 @@ const surfaceLabels: Record<string, string> = {
                     {hasMatches ? (
                       <button
                         type="button"
-                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-base-content/30 cursor-not-allowed"
+                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-base-content/30 cursor-not-allowed min-h-11 min-w-11"
                         title={`No se puede eliminar: tiene ${matchCount} partidos asociados`}
                         aria-label={`No se puede eliminar ${f.name}`}
                         disabled
@@ -196,10 +196,10 @@ const surfaceLabels: Record<string, string> = {
                     ) : (
                       <button
                         type="button"
-                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-error hover:bg-error/10"
+                        class="btn btn-ghost btn-xs sm:btn-sm btn-square text-error hover:bg-error/10 min-h-11 min-w-11"
                         title="Eliminar cancha"
                         aria-label={`Eliminar cancha ${f.name}`}
-                        onclick={`document.getElementById('modal-delete-${f.id}').showModal()`}
+                        data-open-modal={`modal-delete-${f.id}`}
                       >
                         <Icon name="material-symbols:delete" size={18} />
                       </button>
@@ -207,12 +207,12 @@ const surfaceLabels: Record<string, string> = {
 
                     {/* Modal de confirmación para canchas sin partidos */}
                     {!hasMatches && (
-                      <dialog id={`modal-delete-${f.id}`} class="modal modal-bottom sm:modal-middle">
+                      <dialog id={`modal-delete-${f.id}`} class="modal modal-bottom sm:modal-middle" aria-labelledby={`modal-delete-title-${f.id}`}>
                         <div class="modal-box">
-                          <h3 class="text-lg font-bold text-error flex items-center gap-2">
+                          <h2 id={`modal-delete-title-${f.id}`} class="text-lg font-bold text-error flex items-center gap-2">
                             <Icon name="material-symbols:warning" size={24} />
                             ¿Eliminar cancha?
-                          </h3>
+                          </h2>
                           <p class="py-4 text-sm text-base-content/80">
                             ¿Estás seguro de que deseas eliminar permanentemente <strong>{f.name}</strong> ({f.city})?
                             Esta sede no registra partidos históricos asociados.
@@ -232,6 +232,9 @@ const surfaceLabels: Record<string, string> = {
                             </form>
                           </div>
                         </div>
+                        <form method="dialog" class="modal-backdrop">
+                          <button>Cerrar</button>
+                        </form>
                       </dialog>
                     )}
                   </div>
@@ -256,3 +259,15 @@ const surfaceLabels: Record<string, string> = {
     )
   }
 </Main>
+
+<script>
+  function setupFieldDeleteModals() {
+    document.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-open-modal");
+        if (id) (document.getElementById(id) as HTMLDialogElement | null)?.showModal();
+      });
+    });
+  }
+  document.addEventListener("astro:page-load", setupFieldDeleteModals);
+</script>

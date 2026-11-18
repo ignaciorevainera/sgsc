@@ -32,17 +32,10 @@ const parseMatchDateToTimestamp = (
   };
 };
 
-const { timestamp: matchTimestamp, isDateOnly } =
+const { timestamp: matchTimestamp } =
   parseMatchDateToTimestamp(matchDate);
 const baseTimestamp =
   typeof matchTimestamp === "number" ? String(matchTimestamp) : null;
-const displayDate =
-  typeof matchTimestamp === "number"
-    ? new Intl.DateTimeFormat("es-AR", {
-        dateStyle: "long",
-        ...(isDateOnly ? { timeZone: "UTC" } : {}),
-      }).format(matchTimestamp)
-    : null;
 
 let initialDays = 0;
 let initialHours = 0;
@@ -75,9 +68,7 @@ if (typeof matchTimestamp === "number") {
     {
       baseTimestamp ? (
         <>
-          <p class="text-base-content/70 text-sm">
-            Contador en vivo desde el último partido registrado.
-          </p>
+
 
           <div
             id="live-match-counter"
@@ -122,9 +113,7 @@ if (typeof matchTimestamp === "number") {
             </div>
           </div>
 
-          <p class="text-base-content/60 text-xs">
-            Último partido: {displayDate}
-          </p>
+
           <p
             id="live-match-counter-label"
             class="sr-only"

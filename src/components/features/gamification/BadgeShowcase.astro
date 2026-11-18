@@ -23,22 +23,20 @@ const tierName = (tier: TierKey | null) =>
   ) : (
     <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
       {top3.map((b) => (
-        <div class="tooltip tooltip-top min-w-0" data-tip={b.description}>
-          <div
-            class:list={[
-              "bg-base-100 border-base-200 flex items-center gap-2 rounded-lg border p-2 shadow-sm select-none",
-              styleFor(b.tier),
-            ]}
-          >
-            <div class="shrink-0">
-              <Icon name={b.icon} size={18} />
-            </div>
-            <div class="min-w-0 leading-tight">
-              <p class="truncate text-xs font-black">{b.name}</p>
-              <span class="text-base-content/60 block text-[10px] font-bold uppercase">
-                {tierName(b.tier)}
-              </span>
-            </div>
+        <div
+          class:list={[
+            "bg-base-100 border-base-200 flex items-center gap-2 rounded-lg border p-2 shadow-sm select-none",
+            styleFor(b.tier),
+          ]}
+        >
+          <div class="shrink-0">
+            <Icon name={b.icon} size={18} />
+          </div>
+          <div class="min-w-0 leading-tight">
+            <p class="truncate text-xs font-black">{b.name}</p>
+            <span class="text-base-content/60 block text-[10px] font-bold uppercase">
+              {tierName(b.tier)}
+            </span>
           </div>
         </div>
       ))}

@@ -109,9 +109,9 @@ if (Astro.request.method === "POST") {
     </form>
 
     <div class="card bg-base-200 border-base-200 max-w-full rounded-xl border p-3.5 overflow-hidden sm:p-6">
-      <h3 class="text-base-content/60 mb-2 text-xs font-bold uppercase">
+      <h2 class="text-base-content/60 mb-2 text-xs font-bold uppercase">
         Zona de Estado
-      </h3>
+      </h2>
       <div class="flex items-center justify-between gap-2">
         <div>
           <span class="block font-bold">Estado Actual</span>
@@ -124,21 +124,64 @@ if (Astro.request.method === "POST") {
           </span>
         </div>
 
-        <form method="POST">
-          <input type="hidden" name="action" value="toggle_status" />
+        <button
+          type="button"
+          class={player.is_active ? "btn btn-error btn-sm sm:btn-md min-h-[44px] rounded-xl text-white" : "btn btn-success btn-sm sm:btn-md min-h-[44px] rounded-xl text-white"}
+          data-open-modal="modal-toggle-status"
+        >
           {
             player.is_active ? (
-              <button class="btn btn-error btn-sm sm:btn-md rounded-xl text-white">
+              <>
                 <Icon name="material-symbols:archive" /> Desactivar
-              </button>
+              </>
             ) : (
-              <button class="btn btn-success btn-sm sm:btn-md rounded-xl text-white">
+              <>
                 <Icon name="material-symbols:unarchive" /> Reactivar
-              </button>
+              </>
             )
           }
-        </form>
+        </button>
       </div>
+
+      <dialog
+        id="modal-toggle-status"
+        class="modal modal-bottom sm:modal-middle"
+        aria-labelledby="modal-toggle-status-title"
+      >
+        <div class="modal-box">
+          <h2
+            id="modal-toggle-status-title"
+            class="text-error flex items-center gap-2 text-lg font-bold"
+          >
+            <Icon name="material-symbols:warning" size={24} />
+            {player.is_active ? "¿Desactivar jugador?" : "¿Reactivar jugador?"}
+          </h2>
+          <p class="text-base-content/80 py-4 text-sm">
+            {player.is_active
+              ? `El jugador ${player.nickname} dejará de aparecer en las listas de convocatoria. Podés reactivarlo más adelante.`
+              : `El jugador ${player.nickname} volverá a aparecer en las listas de convocatoria.`}
+          </p>
+          <div class="modal-action">
+            <form method="dialog">
+              <button class="btn btn-ghost btn-sm sm:btn-md min-h-[44px] rounded-xl">
+                Cancelar
+              </button>
+            </form>
+            <form method="POST">
+              <input type="hidden" name="action" value="toggle_status" />
+              <button
+                type="submit"
+                class="btn btn-error btn-sm sm:btn-md min-h-[44px] rounded-xl text-white"
+              >
+                {player.is_active ? "Sí, desactivar" : "Sí, reactivar"}
+              </button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button>Cerrar</button>
+        </form>
+      </dialog>
     </div>
   </div>
 </Main>
@@ -153,6 +196,15 @@ if (Astro.request.method === "POST") {
           submitBtn.disabled = true;
           submitBtn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Guardando...';
         }
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "true";
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-open-modal");
+        if (id) (document.getElementById(id) as HTMLDialogElement | null)?.showModal();
       });
     });
   }

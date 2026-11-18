@@ -4,7 +4,8 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
 import { Icon } from "astro-icon/components";
 import { createAstroSupabase } from "@/lib/supabase";
 import { getCurrentYear } from "@/lib/utils/dateUtils";
-import Alert from "@/components/shared/Alert.astro";
+import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
+import EmptyState from "@/components/features/ux/EmptyState.astro";
 import Avatar from "@/components/Avatar.astro";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
@@ -162,9 +163,9 @@ const categories = [
     title: "El Histórico",
     subtitle: "Más partidos jugados",
     icon: "material-symbols:calendar-month",
-    color: "text-accent",
-    bg: "bg-accent",
-    gradient: "from-accent/10 to-transparent",
+    color: "text-bronze",
+    bg: "bg-bronze",
+    gradient: "from-bronze/10 to-transparent",
     data: topMatches,
     valueKey: "matches_played",
     suffix: "Partidos",
@@ -173,9 +174,9 @@ const categories = [
     title: "El Diplomático",
     subtitle: "Rey del Empate",
     icon: "material-symbols:handshake",
-    color: "text-slate-500",
-    bg: "bg-slate-500",
-    gradient: "from-slate-500/20 to-transparent",
+    color: "text-base-content/60",
+    bg: "bg-base-300",
+    gradient: "from-base-300/20 to-transparent",
     data: topDraws,
     valueKey: "draws",
     suffix: "Empates",
@@ -207,15 +208,6 @@ const categories = [
 
 <Main title="Salón de la Fama | SGSC">
   <div class="mb-8 text-center">
-    <div
-      class="bg-warning/10 mb-4 inline-flex items-center justify-center rounded-full p-4 shadow-md"
-    >
-      <Icon
-        name="material-symbols:workspace-premium"
-        class="text-warning size-10 sm:size-12"
-      />
-    </div>
-
     <Title
       title="Salón de la Fama"
       subtitle="Jugadores legendarios y récords históricos del club."
@@ -225,19 +217,17 @@ const categories = [
   {/* Error de conexión */}
   {
     hasError && (
-      <Alert
-        type="error"
-        message="No se pudo cargar el Salón de la Fama. Por favor, intenta más tarde."
-      />
+      <ErrorRetry message="No se pudo cargar el Salón de la Fama. Por favor, intenta más tarde." />
     )
   }
 
   {/* Sin datos */}
   {
     !hasError && safePlayers.length === 0 && (
-      <Alert
-        type="info"
-        message="Aún no hay suficientes datos para mostrar el Salón de la Fama."
+      <EmptyState
+        icon="material-symbols:workspace-premium"
+        title="Sin datos"
+        description="Aún no hay suficientes datos para mostrar el Salón de la Fama."
       />
     )
   }
@@ -248,27 +238,12 @@ const categories = [
         aria-label={`Campeón de la temporada ${lastSeason}`}
         class="border-warning/30 bg-base-100 relative mb-8 overflow-hidden rounded-xl border-2 shadow-lg"
       >
-        {/* Glow + marca de agua */}
-        <div
-          class="from-warning/15 via-warning/5 pointer-events-none absolute inset-0 bg-linear-to-br to-transparent"
-          aria-hidden="true"
-        />
-        <Icon
-          name="material-symbols:trophy"
-          aria-hidden="true"
-          class="text-warning/10 absolute -right-8 -bottom-10 size-52 rotate-12"
-        />
-
         <div class="relative flex flex-col items-center px-6 py-10 text-center sm:px-10">
           <span class="badge badge-warning badge-lg rounded-xl font-black tracking-widest uppercase">
             Temporada {lastSeason}
           </span>
 
           <div class="relative mt-6">
-            <div
-              class="bg-warning/20 absolute inset-0 scale-125 rounded-full blur-xl"
-              aria-hidden="true"
-            />
             <div class="bg-warning text-warning-content relative flex h-20 w-20 items-center justify-center rounded-full shadow-lg">
               <Icon name="material-symbols:trophy" size={44} />
             </div>

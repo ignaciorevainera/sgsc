@@ -3,11 +3,10 @@ import type { YearStats as YearStatsType } from "@/lib/utils/calendarGraph";
 
 interface Props {
   stats: YearStatsType;
-  year: number;
   class?: string;
 }
 
-const { stats, year, class: className = "" } = Astro.props;
+const { stats, class: className = "" } = Astro.props;
 ---
 
 <div
@@ -21,14 +20,14 @@ const { stats, year, class: className = "" } = Astro.props;
       Partidos Totales
     </div>
     <div class="stat-value text-primary">{stats.total}</div>
-    <div class="stat-desc text-base-content/60">Año {year}</div>
+
   </div>
 
   <div class="stat place-items-center">
     <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/70">
       Victorias Claro
     </div>
-    <div class="stat-value text-slate-500 dark:text-slate-300">{stats.lightWins}</div>
+    <div class="stat-value text-base-content/60 dark:text-base-content">{stats.lightWins}</div>
     <div class="stat-desc text-base-content/60">
       {stats.total > 0 ? `${Math.round((stats.lightWins / stats.total) * 100)}%` : "0%"}
     </div>

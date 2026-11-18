@@ -96,7 +96,7 @@ if (Astro.request.method === "POST") {
       p_result: result,
       p_light_players: lightPlayerIds,
       p_dark_players: darkPlayerIds,
-      p_video_url: video_url || null,
+      p_video_url: video_url || undefined,
     });
 
     if (rpcError) {
@@ -131,27 +131,36 @@ if (Astro.request.method === "POST") {
         {/* Fecha */}
         <div class="form-control min-w-0">
           <fieldset class="fieldset">
-            <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">Fecha del Partido</legend>
+            <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="edit-match-date">Fecha del Partido</label>
             <input
               type="date"
               name="date"
+              id="edit-match-date"
               class={fieldErrors.date ? "input input-sm sm:input-md min-h-[44px] w-full max-w-full rounded-xl px-3 input-error" : "input input-sm sm:input-md min-h-[44px] w-full max-w-full rounded-xl px-3"}
               required
               value={match.date}
               aria-invalid={fieldErrors.date ? "true" : undefined}
+              aria-describedby={fieldErrors.date ? "edit-match-date-error" : undefined}
             />
-            {fieldErrors.date && <p class="text-error mt-1 text-xs">{fieldErrors.date}</p>}
+            {fieldErrors.date && (
+              <p id="edit-match-date-error" class="text-error mt-1 text-xs">
+                {fieldErrors.date}
+              </p>
+            )}
           </fieldset>
         </div>
 
         {/* Sede */}
         <div class="form-control min-w-0">
           <fieldset class="fieldset">
-            <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">Sede</legend>
+            <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="edit-match-field">Sede</label>
             <select
               name="field_id"
+              id="edit-match-field"
               required
               class={fieldErrors.field_id ? "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3 select-error" : "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3"}
+              aria-invalid={fieldErrors.field_id ? "true" : undefined}
+              aria-describedby={fieldErrors.field_id ? "edit-match-field-error" : undefined}
             >
               {
                 fields?.map((f) => (
@@ -161,18 +170,25 @@ if (Astro.request.method === "POST") {
                 ))
               }
             </select>
-            {fieldErrors.field_id && <p class="text-error mt-1 text-xs">{fieldErrors.field_id}</p>}
+            {fieldErrors.field_id && (
+              <p id="edit-match-field-error" class="text-error mt-1 text-xs">
+                {fieldErrors.field_id}
+              </p>
+            )}
           </fieldset>
         </div>
 
         {/* Resultado */}
         <div class="form-control min-w-0">
           <fieldset class="fieldset">
-            <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">Resultado Final </legend>
+            <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="edit-match-result">Resultado Final</label>
             <select
               name="result"
+              id="edit-match-result"
               required
               class={fieldErrors.result ? "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3 font-bold select-error" : "select select-sm sm:select-md min-h-[44px] w-full max-w-full rounded-xl px-3 font-bold"}
+              aria-invalid={fieldErrors.result ? "true" : undefined}
+              aria-describedby={fieldErrors.result ? "edit-match-result-error" : undefined}
             >
               <option value="light" selected={match.result === "light"}>
                 Claro
@@ -184,24 +200,31 @@ if (Astro.request.method === "POST") {
                 Empate
               </option>
             </select>
-            {fieldErrors.result && <p class="text-error mt-1 text-xs">{fieldErrors.result}</p>}
+            {fieldErrors.result && (
+              <p id="edit-match-result-error" class="text-error mt-1 text-xs">
+                {fieldErrors.result}
+              </p>
+            )}
           </fieldset>
         </div>
 
         {/* Video URL */}
         <div class="form-control min-w-0">
           <fieldset class="fieldset">
-            <legend class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1">
+            <label class="fieldset-legend text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1" for="edit-match-video">
               Enlace de Video
               <span class="badge badge-ghost badge-xs ml-1 opacity-60">Opcional</span>
-            </legend>
+            </label>
             <div class="flex w-full max-w-full gap-2">
               <input
                 type="url"
                 name="video_url"
+                id="edit-match-video"
                 class={fieldErrors.video_url ? "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3 input-error" : "input input-sm sm:input-md min-h-[44px] w-full min-w-0 flex-1 rounded-xl px-3"}
                 placeholder="https://..."
                 value={match.video_url ?? undefined}
+                aria-invalid={fieldErrors.video_url ? "true" : undefined}
+                aria-describedby={fieldErrors.video_url ? "edit-match-video-error" : undefined}
               />
               <button
                 type="button"
@@ -213,7 +236,11 @@ if (Astro.request.method === "POST") {
                 ✕
               </button>
             </div>
-            {fieldErrors.video_url && <p class="text-error mt-1 text-xs">{fieldErrors.video_url}</p>}
+            {fieldErrors.video_url && (
+              <p id="edit-match-video-error" class="text-error mt-1 text-xs">
+                {fieldErrors.video_url}
+              </p>
+            )}
           </fieldset>
         </div>
       </div>
@@ -239,7 +266,7 @@ if (Astro.request.method === "POST") {
     >
       <a
         href="/admin/matches"
-        class="btn btn-outline btn-error btn-sm sm:btn-md order-2 min-h-[44px] w-full rounded-xl sm:order-1 sm:w-auto"
+        class="btn btn-ghost btn-sm sm:btn-md order-2 min-h-[44px] w-full rounded-xl sm:order-1 sm:w-auto"
       >
         <Icon name="material-symbols:arrow-back" size={18} />
         Cancelar

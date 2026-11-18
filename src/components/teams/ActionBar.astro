@@ -12,36 +12,17 @@ const { class: className = "", minPlayers = 10 } = Astro.props;
 <div
   id="action-bar"
   class:list={[
-    "sticky bottom-12 z-40 mx-auto w-full max-w-md overflow-hidden",
-    "card bg-base-100/95 border-base-200 rounded-xl border shadow-lg backdrop-blur-md",
+    "sticky bottom-4 z-40 mx-auto w-full max-w-md",
+    "card bg-base-100 border-base-200 rounded-xl border shadow-lg",
     className,
   ]}
   data-min-players={minPlayers}
 >
-  <div class="card-body flex-row items-center justify-between gap-2.5 p-3.5 sm:gap-4 sm:p-4">
-    {/* Contador Total */}
-    <div class="flex items-center gap-3">
-      <div
-        class="bg-base-300 text-base-content flex size-10 items-center justify-center rounded-xl text-lg font-black shadow-sm transition-all duration-200 sm:size-12 sm:text-xl"
-        id="total-counter-badge"
-      >
-        0
-      </div>
-      <div class="flex flex-col leading-tight">
-        <span
-          class="text-base-content/50 text-xs font-bold tracking-widest uppercase"
-        >
-          Seleccionados
-        </span>
-        <div class="flex items-center gap-1">
-          <span id="total-counter" class="text-lg font-black">0</span>
-          <span class="text-base-content/40 text-xs font-bold"
-            >/ {minPlayers} mín</span
-          >
-        </div>
-      </div>
+  <div class="card-body flex-row items-center justify-between gap-2.5 p-3.5 min-w-0 sm:gap-4 sm:p-4">
+    <div class="flex items-center gap-2 min-w-0">
+      <div id="actionbar-counter" class="badge badge-primary badge-md sm:badge-lg rounded-xl font-black shadow-sm text-sm sm:text-base tabular-nums min-w-12 text-center" aria-live="polite">0 / {minPlayers}</div>
+      <span class="hidden text-xs font-bold tracking-widest uppercase text-base-content/50 sm:inline">Convocados</span>
     </div>
-
     {/* Botón Generar */}
     <button
       id="generate-btn"

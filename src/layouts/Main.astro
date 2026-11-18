@@ -137,13 +137,39 @@ const mainWidthClass =
     <KeyboardShortcutsModal />
     <Footer />
     <BackToTop />
+    <Analytics />
   </body>
 </html>
 
 <script>
   import { themeChange } from "theme-change";
 
+  const THEME_COLORS: Record<string, string> = {
+    light: "#570df8",
+    dark: "#1d232a",
+  };
+
+  function updateThemeColor() {
+    const theme = document.documentElement.getAttribute("data-theme") || "light";
+    const color = THEME_COLORS[theme] ?? THEME_COLORS.light;
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute("content", color));
+  }
+
   document.addEventListener("astro:page-load", () => {
     themeChange(false);
+    updateThemeColor();
   });
+
+  document.addEventListener("astro:before-swap", () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+
+  const themeObserver = new MutationObserver(updateThemeColor);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  updateThemeColor();
 </script>

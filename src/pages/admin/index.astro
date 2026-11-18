@@ -68,11 +68,11 @@ const [
       />
     </div>
 
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
       <div class="space-y-4">
         <SectionTitle> Gestión de Partidos </SectionTitle>
 
-        <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 gap-4">
           <ActionCard
             href="/admin/matches/create"
             icon="material-symbols:add-circle"
@@ -93,7 +93,7 @@ const [
       <div class="space-y-4">
         <SectionTitle> Gestión de Plantel </SectionTitle>
 
-        <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 gap-4">
           <ActionCard
             href="/admin/players/create"
             icon="material-symbols:person-add"
@@ -111,10 +111,10 @@ const [
         </div>
       </div>
 
-      <div class="space-y-4">
+      <div class="space-y-4 sm:col-span-2 lg:col-span-1">
         <SectionTitle> Gestión de Canchas </SectionTitle>
 
-        <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
           <ActionCard
             href="/admin/fields/create"
             icon="material-symbols:add-location-alt"
@@ -128,20 +128,6 @@ const [
             title="Gestionar Canchas"
             description="Editar sedes y ubicaciones"
             color="primary"
-          />
-        </div>
-      </div>
-
-      <div class="space-y-4">
-        <SectionTitle> Control y Auditoría </SectionTitle>
-
-        <div class="flex flex-col gap-4">
-          <ActionCard
-            href="/admin/audit"
-            icon="material-symbols:history"
-            title="Registro de Cambios"
-            description="Historial detallado y diffs"
-            color="warning"
           />
         </div>
       </div>
