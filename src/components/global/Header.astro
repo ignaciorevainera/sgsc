@@ -136,7 +136,7 @@ const isGroupActive = (group: { href: string }[]) =>
   <div class="navbar-end gap-1">
     {
       isLoggedIn ? (
-        <div class="dropdown dropdown-end">
+        <div class="dropdown dropdown-end group">
           <button
             tabindex="0"
             type="button"
@@ -149,7 +149,7 @@ const isGroupActive = (group: { href: string }[]) =>
           </button>
           <ul
             tabindex="0"
-            class="dropdown-content bg-base-100 border-base-200 z-50 mt-5 flex w-56 flex-col gap-1 rounded-xl border p-2 shadow-md"
+            class="dropdown-content bg-base-100 border-base-200 pointer-events-none z-50 mt-5 flex w-56 flex-col gap-1 rounded-xl border p-2 shadow-md group-focus-within:pointer-events-auto"
             role="menu"
             aria-label="Opciones de administrador"
           >
@@ -169,7 +169,6 @@ const isGroupActive = (group: { href: string }[]) =>
                 <Icon
                   name="material-symbols:space-dashboard-rounded"
                   size={18}
-                  class="text-primary"
                 />
                 Panel de Control
               </a>
@@ -189,7 +188,6 @@ const isGroupActive = (group: { href: string }[]) =>
                 <Icon
                   name="material-symbols:add-circle"
                   size={18}
-                  class="text-primary"
                 />
                 Nuevo Partido
               </a>
@@ -206,7 +204,6 @@ const isGroupActive = (group: { href: string }[]) =>
                 <Icon
                   name="material-symbols:history"
                   size={18}
-                  class="text-warning"
                 />
                 Registro de Cambios
               </a>

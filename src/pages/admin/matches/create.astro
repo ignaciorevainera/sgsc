@@ -578,7 +578,7 @@ if (Astro.request.method === "POST") {
             ${p.is_guest ? '<span class="badge badge-ghost badge-xs border-base-300 shrink-0 opacity-60">INV</span>' : ""}
           </div>
           <div class="flex justify-center"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="none" class="radio radio-xs sm:radio-sm radio-error" checked aria-label="Sin equipo ${p.nickname}" /></label></div>
-          <div class="flex justify-center rounded"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="light" class="player-selector radio radio-xs sm:radio-sm radio-info" aria-label="Equipo claro ${p.nickname}" /></label></div>
+          <div class="flex justify-center rounded"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="light" class="player-selector radio radio-xs sm:radio-sm radio-warning" aria-label="Equipo claro ${p.nickname}" /></label></div>
           <div class="flex justify-center rounded"><label class="flex items-center justify-center min-h-11 min-w-11 cursor-pointer"><input type="radio" name="player_${p.id}" value="dark" class="player-selector radio radio-xs sm:radio-sm radio-neutral dark:radio-primary" aria-label="Equipo oscuro ${p.nickname}" /></label></div>
         `;
         const nickSpan = row.querySelector("span.truncate") as HTMLElement | null;
