@@ -24,9 +24,9 @@ describe("Input focus styles (Issue #36)", () => {
     expect(hasBareSelector && !hasExclusion).toBe(false);
   });
 
-  it("global.css should suppress outline on inner inputs inside .input and style :focus-within with primary color", () => {
+  it("global.css should suppress outline on inner inputs inside .input without forcing primary border-color", () => {
     expect(globalCss).toMatch(/\.input\s+input:focus-visible[\s\S]*outline:\s*none/);
-    expect(globalCss).toMatch(
+    expect(globalCss).not.toMatch(
       /:is\(\.input,\s*\.select,\s*\.textarea\):focus-within[\s\S]*border-color:\s*var\(--color-primary\)/
     );
   });

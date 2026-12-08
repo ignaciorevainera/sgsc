@@ -49,11 +49,6 @@
   outline: none;
 }
 
-:is(.input, .select, .textarea):focus,
-:is(.input, .select, .textarea):focus-within {
-  border-color: var(--color-primary);
-}
-
 html {
   scrollbar-width: none;
 }
