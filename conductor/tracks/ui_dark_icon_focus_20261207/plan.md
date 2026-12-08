@@ -1,6 +1,6 @@
 # Plan de Implementación: Correcciones UI/UX (Issues #36 y #37)
 
-## Phase 1: Issue #36 — Indicador de foco redondeado en inputs
+## Phase 1: Issue #36 — Indicador de foco redondeado en inputs [checkpoint: 2e8c059]
 - [x] Task: Auditar selectores de inputs y estilos de foco actuales
   - [x] Revisar `src/styles/accessibility.css`, `src/styles/global.css`, el buscador global y `src/pages/login.astro`
   - [x] Identificar dónde `input:focus-visible` u otros estilos generan outline rectangular
@@ -10,11 +10,11 @@
 - [x] Task: Implementar corrección de foco en CSS / componentes (Green Phase) (2e8c059)
   - [x] Actualizar `src/styles/accessibility.css` y `src/styles/global.css` para desactivar el outline rectangular del `<input>` interno y aplicar indicador redondeado (`border-color` / `ring` con `var(--color-primary)`) en `:focus-within` / `:focus-visible`
   - [x] Verificar que todos los tests unitarios pasan (`CI=true npm run test:run`)
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Issue #37 — Ícono de iOS y favicon en modo oscuro
-- [ ] Task: Auditar assets de íconos y configuración en layout
-  - [ ] Inspeccionar `public/apple-touch-icon.png`, `public/favicon.svg`, `public/site.webmanifest` y los `<link>` del layout principal
+- [~] Task: Auditar assets de íconos y configuración en layout
+  - [~] Inspeccionar `public/apple-touch-icon.png`, `public/favicon.svg`, `public/site.webmanifest` y los `<link>` del layout principal
   - [ ] Determinar cómo iOS y el navegador renderizan el ícono en modo oscuro
 - [ ] Task: Escribir tests para assets y configuración de íconos (Red Phase)
   - [ ] Crear test en `tests/unit/` verificando que `public/favicon.svg` no invierte la pelota blanca en `prefers-color-scheme: dark` y que las referencias a `apple-touch-icon.png` / manifest son válidas
