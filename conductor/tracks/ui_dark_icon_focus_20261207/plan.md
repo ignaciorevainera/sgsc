@@ -1,16 +1,16 @@
 # Plan de Implementación: Correcciones UI/UX (Issues #36 y #37)
 
 ## Phase 1: Issue #36 — Indicador de foco redondeado en inputs
-- [ ] Task: Auditar selectores de inputs y estilos de foco actuales
-  - [ ] Revisar `src/styles/accessibility.css`, `src/styles/global.css`, el buscador global y `src/pages/login.astro`
-  - [ ] Identificar dónde `input:focus-visible` u otros estilos generan outline rectangular
-- [ ] Task: Escribir tests para reglas de foco en inputs (Red Phase)
-  - [ ] Crear test en `tests/unit/` verificando que los estilos globales/accesibilidad suprimen el outline rectangular en inputs dentro de `.input` y conservan indicador de foco visible con `--color-primary`
-  - [ ] Ejecutar `CI=true npm run test:run` y confirmar que el test falla inicialmente
-- [ ] Task: Implementar corrección de foco en CSS / componentes (Green Phase)
-  - [ ] Actualizar `src/styles/accessibility.css` y `src/styles/global.css` para desactivar el outline rectangular del `<input>` interno y aplicar indicador redondeado (`border-color` / `ring` con `var(--color-primary)`) en `:focus-within` / `:focus-visible`
-  - [ ] Verificar que todos los tests unitarios pasan (`CI=true npm run test:run`)
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Auditar selectores de inputs y estilos de foco actuales
+  - [x] Revisar `src/styles/accessibility.css`, `src/styles/global.css`, el buscador global y `src/pages/login.astro`
+  - [x] Identificar dónde `input:focus-visible` u otros estilos generan outline rectangular
+- [x] Task: Escribir tests para reglas de foco en inputs (Red Phase) (2e8c059)
+  - [x] Crear test en `tests/unit/` verificando que los estilos globales/accesibilidad suprimen el outline rectangular en inputs dentro de `.input` y conservan indicador de foco visible con `--color-primary`
+  - [x] Ejecutar `CI=true npm run test:run` y confirmar que el test falla inicialmente
+- [x] Task: Implementar corrección de foco en CSS / componentes (Green Phase) (2e8c059)
+  - [x] Actualizar `src/styles/accessibility.css` y `src/styles/global.css` para desactivar el outline rectangular del `<input>` interno y aplicar indicador redondeado (`border-color` / `ring` con `var(--color-primary)`) en `:focus-within` / `:focus-visible`
+  - [x] Verificar que todos los tests unitarios pasan (`CI=true npm run test:run`)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Issue #37 — Ícono de iOS y favicon en modo oscuro
 - [ ] Task: Auditar assets de íconos y configuración en layout
