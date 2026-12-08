@@ -17,6 +17,6 @@
 
 ---
 
-- [ ] **Track: Correcciones de UI/UX — Foco en Inputs e Ícono en Modo Oscuro**
+- [~] **Track: Correcciones de UI/UX — Foco en Inputs e Ícono en Modo Oscuro**
   *Link: [ui_dark_icon_focus_20261207](./tracks/ui_dark_icon_focus_20261207/index.md)*
 
