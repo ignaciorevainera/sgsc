@@ -15,3 +15,8 @@
 - [x] **Track: ABM de Canchas (Fields) para Administradores**
   *Link: [fields_abm_20261004](./tracks/fields_abm_20261004/index.md)*
 
+---
+
+- [ ] **Track: Correcciones de UI/UX — Foco en Inputs e Ícono en Modo Oscuro**
+  *Link: [ui_dark_icon_focus_20261207](./tracks/ui_dark_icon_focus_20261207/index.md)*
+

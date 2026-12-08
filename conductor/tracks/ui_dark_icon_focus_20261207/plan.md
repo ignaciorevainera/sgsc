@@ -1,0 +1,26 @@
+# Plan de Implementación: Correcciones UI/UX (Issues #36 y #37)
+
+## Phase 1: Issue #36 — Indicador de foco redondeado en inputs
+- [ ] Task: Auditar selectores de inputs y estilos de foco actuales
+  - [ ] Revisar `src/styles/accessibility.css`, `src/styles/global.css`, el buscador global y `src/pages/login.astro`
+  - [ ] Identificar dónde `input:focus-visible` u otros estilos generan outline rectangular
+- [ ] Task: Escribir tests para reglas de foco en inputs (Red Phase)
+  - [ ] Crear test en `tests/unit/` verificando que los estilos globales/accesibilidad suprimen el outline rectangular en inputs dentro de `.input` y conservan indicador de foco visible con `--color-primary`
+  - [ ] Ejecutar `CI=true npm run test:run` y confirmar que el test falla inicialmente
+- [ ] Task: Implementar corrección de foco en CSS / componentes (Green Phase)
+  - [ ] Actualizar `src/styles/accessibility.css` y `src/styles/global.css` para desactivar el outline rectangular del `<input>` interno y aplicar indicador redondeado (`border-color` / `ring` con `var(--color-primary)`) en `:focus-within` / `:focus-visible`
+  - [ ] Verificar que todos los tests unitarios pasan (`CI=true npm run test:run`)
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: Issue #37 — Ícono de iOS y favicon en modo oscuro
+- [ ] Task: Auditar assets de íconos y configuración en layout
+  - [ ] Inspeccionar `public/apple-touch-icon.png`, `public/favicon.svg`, `public/site.webmanifest` y los `<link>` del layout principal
+  - [ ] Determinar cómo iOS y el navegador renderizan el ícono en modo oscuro
+- [ ] Task: Escribir tests para assets y configuración de íconos (Red Phase)
+  - [ ] Crear test en `tests/unit/` verificando que `public/favicon.svg` no invierte la pelota blanca en `prefers-color-scheme: dark` y que las referencias a `apple-touch-icon.png` / manifest son válidas
+  - [ ] Ejecutar `CI=true npm run test:run` y confirmar que el test falla inicialmente
+- [ ] Task: Corregir ícono de iOS y `favicon.svg` (Green Phase)
+  - [ ] Actualizar `public/favicon.svg` para eliminar/ajustar `filter: invert(100%)` manteniendo la pelota blanca en modo oscuro
+  - [ ] Corregir `public/apple-touch-icon.png` y/o su configuración en el layout para preservar la pelota blanca en iOS dark mode y el contraste en light mode
+  - [ ] Verificar build y tests (`CI=true npm run test:run` y `npm run build`)
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
