@@ -43,11 +43,14 @@
 }
 
 :is(.input, .select, .textarea):focus,
-:is(.input, .select, .textarea):focus-within {
+:is(.input, .select, .textarea):focus-within,
+.input input:focus,
+.input input:focus-visible {
   outline: none;
 }
 
-:is(.input, .select, .textarea):focus {
+:is(.input, .select, .textarea):focus,
+:is(.input, .select, .textarea):focus-within {
   border-color: var(--color-primary);
 }
 

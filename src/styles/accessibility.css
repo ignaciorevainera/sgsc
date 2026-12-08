@@ -1,9 +1,9 @@
 /* Focus indicators for all interactive elements */
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
+input:not(.input):not(.input input):focus-visible,
+select:not(.select):focus-visible,
+textarea:not(.textarea):focus-visible,
 summary:focus-visible,
 [role="button"]:focus-visible,
 [role="checkbox"]:focus-visible {
