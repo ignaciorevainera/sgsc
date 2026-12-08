@@ -12,7 +12,7 @@
   - [x] Verificar que todos los tests unitarios pasan (`CI=true npm run test:run`)
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 2: Issue #37 — Ícono de iOS y favicon en modo oscuro
+## Phase 2: Issue #37 — Ícono de iOS y favicon en modo oscuro [checkpoint: 5c5fa42]
 - [x] Task: Auditar assets de íconos y configuración en layout
   - [x] Inspeccionar `public/apple-touch-icon.png`, `public/favicon.svg`, `public/site.webmanifest` y los `<link>` del layout principal
   - [x] Determinar cómo iOS y el navegador renderizan el ícono en modo oscuro
@@ -23,4 +23,4 @@
   - [x] Actualizar `public/favicon.svg` para eliminar/ajustar `filter: invert(100%)` manteniendo la pelota blanca en modo oscuro
   - [x] Corregir `public/apple-touch-icon.png` y/o su configuración en el layout para preservar la pelota blanca en iOS dark mode y el contraste en light mode
   - [x] Verificar build y tests (`CI=true npm run test:run` y `npm run build`)
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
