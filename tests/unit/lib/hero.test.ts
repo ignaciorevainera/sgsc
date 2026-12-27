@@ -7,8 +7,8 @@ describe("Hero image utility", () => {
     expect(images).toHaveLength(8);
     images.forEach((img, idx) => {
       expect(img.id).toBe(idx + 1);
-      expect(img.avif).toBe(`/hero/hero-${idx + 1}.avif`);
-      expect(img.webp).toBe(`/hero/hero-${idx + 1}.webp`);
+      expect(img.avif).toBe(`/hero/hero-${idx + 1}-1024.avif`);
+      expect(img.webp).toBe(`/hero/hero-${idx + 1}-1024.webp`);
       expect(img.srcsetAvif).toBe(
         `/hero/hero-${idx + 1}-640.avif 640w, /hero/hero-${idx + 1}-1024.avif 1024w, /hero/hero-${idx + 1}-1400.avif 1400w, /hero/hero-${idx + 1}.avif 1920w`
       );
@@ -25,8 +25,8 @@ describe("Hero image utility", () => {
   it("debe permitir obtener una imagen específica por índice 1-based", () => {
     const img3 = getRandomHero(3);
     expect(img3.id).toBe(3);
-    expect(img3.avif).toBe("/hero/hero-3.avif");
-    expect(img3.webp).toBe("/hero/hero-3.webp");
+    expect(img3.avif).toBe("/hero/hero-3-1024.avif");
+    expect(img3.webp).toBe("/hero/hero-3-1024.webp");
     expect(img3.srcsetAvif).toBe(
       "/hero/hero-3-640.avif 640w, /hero/hero-3-1024.avif 1024w, /hero/hero-3-1400.avif 1400w, /hero/hero-3.avif 1920w"
     );
@@ -41,8 +41,8 @@ describe("Hero image utility", () => {
     const randomImg = getRandomHero();
     expect(randomImg.id).toBeGreaterThanOrEqual(1);
     expect(randomImg.id).toBeLessThanOrEqual(8);
-    expect(randomImg.avif).toMatch(/^\/hero\/hero-[1-8]\.avif$/);
-    expect(randomImg.webp).toMatch(/^\/hero\/hero-[1-8]\.webp$/);
+    expect(randomImg.avif).toMatch(/^\/hero\/hero-[1-8]-1024\.avif$/);
+    expect(randomImg.webp).toMatch(/^\/hero\/hero-[1-8]-1024\.webp$/);
     expect(randomImg.srcsetAvif).toMatch(
       /^\/hero\/hero-[1-8]-640\.avif 640w, \/hero\/hero-[1-8]-1024\.avif 1024w, \/hero\/hero-[1-8]-1400\.avif 1400w, \/hero\/hero-[1-8]\.avif 1920w$/
     );

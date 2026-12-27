@@ -1,5 +1,5 @@
 ---
-Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+Astro.response.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
 
 import { Icon } from "astro-icon/components";
 import Main from "@/layouts/Main.astro";
@@ -9,6 +9,7 @@ import Main from "@/layouts/Main.astro";
   title="¡Orsai! | Página no encontrada"
   description="La página que buscás no existe en SGSC. Volvé al inicio o revisá el historial de partidos."
   breadcrumbs={false}
+  canonical={false}
   robots="noindex, follow"
 >
   <div class="flex grow flex-col items-center justify-center gap-4 text-center">

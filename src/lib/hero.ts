@@ -17,8 +17,8 @@ const HERO_IMAGES: HeroImage[] = Array.from(
     const id = i + 1;
     return {
       id,
-      avif: `/hero/hero-${id}.avif`,
-      webp: `/hero/hero-${id}.webp`,
+      avif: `/hero/hero-${id}-1024.avif`,
+      webp: `/hero/hero-${id}-1024.webp`,
       srcsetAvif: `/hero/hero-${id}-640.avif 640w, /hero/hero-${id}-1024.avif 1024w, /hero/hero-${id}-1400.avif 1400w, /hero/hero-${id}.avif 1920w`,
       srcsetWebp: `/hero/hero-${id}-640.webp 640w, /hero/hero-${id}-1024.webp 1024w, /hero/hero-${id}-1400.webp 1400w, /hero/hero-${id}.webp 1920w`,
       width: 1920,

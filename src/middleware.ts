@@ -11,7 +11,7 @@ import { isPrivatePath, normalizePathname } from "@/lib/seo";
 const PROTECTED_PREFIXES = ["/admin"];
 const CSRF_PROTECTED_PREFIXES = ["/admin", "/api/", "/login"];
 const MUTATION_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
-const STATIC_EXTENSIONS = /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|woff|woff2|ttf|map)$/i;
+const STATIC_EXTENSIONS = /\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|txt|xml|woff|woff2|ttf|map)$/i;
 
 function applyRouteCache(context: APIContext, response: Response): Response {
   const path = context.url.pathname;
@@ -26,7 +26,7 @@ function applyRouteCache(context: APIContext, response: Response): Response {
     return response;
   }
 
-  if (isPrivatePath(path) || context.locals.session || response.status >= 500) {
+  if (isPrivatePath(path) || context.locals.session || response.status >= 400) {
     applyPrivateNoStore(response.headers);
     return response;
   }
@@ -42,6 +42,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     path.startsWith("/_astro/") ||
     path.startsWith("/_image") ||
     STATIC_EXTENSIONS.test(path);
+
+  if (path === "/sitemap.xml" || path === "/sitemap.xml/") {
+    return context.redirect("/sitemap-index.xml", 301);
+  }
 
   if (isStaticAsset) {
     return next();

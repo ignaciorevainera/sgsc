@@ -35,9 +35,10 @@ describe("calendar.astro & ContributionGraph.astro optimization (PERF-SSR-02 & D
     expect(calendarContent).not.toContain("calendarYearsData.map");
   });
 
-  it("ContributionGraph uses responsive touch-friendly square sizes h-3.5 w-3.5 sm:h-4 sm:w-4", () => {
-    expect(graphContent).toContain("h-3.5 w-3.5 sm:h-4 sm:w-4");
-    expect(graphContent).toContain("w-3.5 sm:w-4");
-    expect(graphContent).toContain("h-3.5 sm:h-4");
+  it("ContributionGraph uses 24px day targets for WCAG 2.2 minimum size", () => {
+    expect(graphContent).toContain("h-6 w-6");
+    expect(graphContent).toContain("w-6");
+    expect(graphContent).toContain("h-6");
+    expect(graphContent).not.toContain("h-3.5 w-3.5");
   });
 });

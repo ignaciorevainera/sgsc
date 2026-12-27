@@ -37,6 +37,7 @@ interface Props {
   robots?: string;
   breadcrumbs?: boolean;
   playerNickname?: string;
+  canonical?: boolean;
 }
 
 const pathname = normalizePathname(Astro.url.pathname);
@@ -52,6 +53,7 @@ const {
   robots,
   breadcrumbs,
   playerNickname,
+  canonical = true,
 } = Astro.props;
 
 const canonicalURL = canonicalUrl(
@@ -90,7 +92,7 @@ const mainWidthClass =
     <title>{title}</title>
     <meta name="description" content={description} />
     {robotsContent && <meta name="robots" content={robotsContent} />}
-    <link rel="canonical" href={canonicalURL} />
+    {canonical && <link rel="canonical" href={canonicalURL} />}
     {homeJsonLd && (
       <script is:inline type="application/ld+json" set:html={homeJsonLd} />
     )}
@@ -107,7 +109,7 @@ const mainWidthClass =
         as="image"
         href={heroImage.avif}
         imagesrcset={heroImage.srcsetAvif}
-        imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 95vw, 1000px"
+        imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 1000px"
         type="image/avif"
         fetchpriority="high"
       />

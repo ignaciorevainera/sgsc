@@ -943,36 +943,34 @@ const jsonLd = {
 </Main>
 
 <script>
-  import {
-    Chart,
-    LineController,
-    BarController,
-    LineElement,
-    BarElement,
-    PointElement,
-    LinearScale,
-    CategoryScale,
-    Tooltip,
-    Filler,
-  } from "chart.js";
-  import type { ChartConfiguration } from "chart.js";
+  import type { Chart as ChartInstance, ChartConfiguration } from "chart.js";
+  type ChartConstructor = typeof import("chart.js").Chart;
   import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
 
-  Chart.register(
-    LineController,
-    BarController,
-    LineElement,
-    BarElement,
-    PointElement,
-    LinearScale,
-    CategoryScale,
-    Tooltip,
-    Filler,
-  );
+  let chartLibPromise: Promise<typeof import("chart.js")> | null = null;
 
-  Chart.defaults.font.family = CHART_FONT;
+  async function loadChartLib() {
+    if (!chartLibPromise) {
+      chartLibPromise = import("chart.js").then((chartJs) => {
+        chartJs.Chart.register(
+          chartJs.LineController,
+          chartJs.BarController,
+          chartJs.LineElement,
+          chartJs.BarElement,
+          chartJs.PointElement,
+          chartJs.LinearScale,
+          chartJs.CategoryScale,
+          chartJs.Tooltip,
+          chartJs.Filler,
+        );
+        chartJs.Chart.defaults.font.family = CHART_FONT;
+        return chartJs;
+      });
+    }
+    return chartLibPromise;
+  }
 
-  const buildBar = (canvas: HTMLCanvasElement): Chart => {
+  const buildBar = (ChartCtor: ChartConstructor, canvas: HTMLCanvasElement): ChartInstance => {
     const theme = getChartTheme();
     const config: ChartConfiguration<"bar"> = {
       type: "bar",
@@ -1007,10 +1005,10 @@ const jsonLd = {
         },
       },
     };
-    return new Chart(canvas, config);
+    return new ChartCtor(canvas, config);
   };
 
-  const buildArea = (canvas: HTMLCanvasElement): Chart => {
+  const buildArea = (ChartCtor: ChartConstructor, canvas: HTMLCanvasElement): ChartInstance => {
     const theme = getChartTheme();
     const config: ChartConfiguration<"line"> = {
       type: "line",
@@ -1051,24 +1049,51 @@ const jsonLd = {
         },
       },
     };
-    return new Chart(canvas, config);
+    return new ChartCtor(canvas, config);
   };
 
-  const charts = new Map<HTMLCanvasElement, Chart>();
-  const builders = new WeakMap<HTMLCanvasElement, (c: HTMLCanvasElement) => Chart>();
+  const charts = new Map<HTMLCanvasElement, ChartInstance>();
+  const builders = new WeakMap<HTMLCanvasElement, (c: HTMLCanvasElement) => ChartInstance>();
 
-  const mount = (canvasId: string, build: (c: HTMLCanvasElement) => Chart) => {
+  const mount = (
+    ChartCtor: ChartConstructor,
+    canvasId: string,
+    build: (ChartCtor: ChartConstructor, c: HTMLCanvasElement) => ChartInstance,
+  ) => {
     const canvas = document.getElementById(canvasId) as HTMLCanvasElement | null;
     if (!canvas || charts.has(canvas)) return;
-    charts.set(canvas, build(canvas));
-    builders.set(canvas, build);
+    charts.set(canvas, build(ChartCtor, canvas));
+    builders.set(canvas, (c) => build(ChartCtor, c));
   };
 
-  function setupPlayerCharts() {
+  async function mountPlayerCharts() {
+    const { Chart } = await loadChartLib();
     charts.forEach((chart) => chart.destroy());
     charts.clear();
-    mount("year-chart-canvas", buildBar);
-    mount("month-chart-canvas", buildArea);
+    mount(Chart, "year-chart-canvas", buildBar);
+    mount(Chart, "month-chart-canvas", buildArea);
+  }
+
+  function setupPlayerCharts() {
+    const canvases = ["year-chart-canvas", "month-chart-canvas"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (canvases.length === 0) return;
+
+    if (!("IntersectionObserver" in window)) {
+      void mountPlayerCharts();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void mountPlayerCharts();
+      },
+      { rootMargin: "240px" },
+    );
+    canvases.forEach((canvas) => observer.observe(canvas));
   }
 
   document.addEventListener("astro:page-load", setupPlayerCharts);
