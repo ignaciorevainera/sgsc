@@ -4,10 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import vercel from "@astrojs/vercel";
+import { canonicalizeSitemapUrl, shouldIncludeInSitemap } from "./src/lib/sitemap.ts";
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://sgsc.vercel.app",
+  trailingSlash: "never",
   vite: {
     plugins: [tailwindcss()],
     server: {
@@ -16,7 +18,18 @@ export default defineConfig({
       },
     },
   },
-  integrations: [sitemap(), icon()],
+  integrations: [
+    sitemap({
+      filter: shouldIncludeInSitemap,
+      serialize(item) {
+        return {
+          ...item,
+          url: canonicalizeSitemapUrl(item.url),
+        };
+      },
+    }),
+    icon(),
+  ],
   output: "server",
   adapter: vercel({
     imageService: true,

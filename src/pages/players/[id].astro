@@ -37,7 +37,6 @@ import Main from "@/layouts/Main.astro";
 import StatCard from "@/components/players/StatCard.astro";
 import InfoCard from "@/components/players/InfoCard.astro";
 import PlayerFutCard from "@/components/players/PlayerFutCard.astro";
-import Breadcrumb from "@/components/features/ux/Breadcrumb.astro";
 import ShareButtons from "@/components/features/ux/ShareButtons.astro";
 import ErrorRetry from "@/components/features/ux/ErrorRetry.astro";
 
@@ -382,12 +381,16 @@ const jsonLd = {
 };
 ---
 
-<Main title={`${player.nickname} | SGSC`}>
+<Main
+  title={`${player.nickname} | SGSC`}
+  description={`${player.nickname} — ${player.points} puntos, ${player.matches_played} partidos, ${player.wins} victorias. Efectividad: ${win_pct}%.`}
+  type="profile"
+  playerNickname={player.nickname}
+>
   {hasPlayerError && <ErrorRetry message="No se pudo cargar el perfil del jugador." />}
   {!hasPlayerError && (
   <>
   <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
-  <Breadcrumb pathname={Astro.url.pathname} playerNickname={player.nickname} />
   <!-- Banner Principal del Jugador -->
   <div id="player-share-card">
     <div

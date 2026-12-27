@@ -12,6 +12,7 @@ describe("applyEdgeCache", () => {
         headers: {
           set: vi.fn((k: string, v: string) => headersMap.set(k, v)),
           append: vi.fn(),
+          delete: vi.fn(),
         },
       },
     };
@@ -25,7 +26,7 @@ describe("applyEdgeCache", () => {
     expect(mockAstro.response.headers.append).not.toHaveBeenCalled();
   });
 
-  it("sets public cache with Vary: Cookie when no session is present", () => {
+  it("sets public CDN cache headers without Vary Cookie when no session is present", () => {
     const mockAstro = {
       locals: {
         session: null,
@@ -34,6 +35,7 @@ describe("applyEdgeCache", () => {
         headers: {
           set: vi.fn(),
           append: vi.fn(),
+          delete: vi.fn(),
         },
       },
     };
@@ -42,8 +44,16 @@ describe("applyEdgeCache", () => {
 
     expect(mockAstro.response.headers.set).toHaveBeenCalledWith(
       "Cache-Control",
-      "public, max-age=30, s-maxage=60, stale-while-revalidate=120"
+      "public, max-age=0, s-maxage=60, stale-while-revalidate=300"
     );
-    expect(mockAstro.response.headers.append).toHaveBeenCalledWith("Vary", "Cookie");
+    expect(mockAstro.response.headers.set).toHaveBeenCalledWith(
+      "CDN-Cache-Control",
+      "public, s-maxage=60, stale-while-revalidate=300"
+    );
+    expect(mockAstro.response.headers.set).toHaveBeenCalledWith(
+      "Vercel-CDN-Cache-Control",
+      "public, s-maxage=60, stale-while-revalidate=300"
+    );
+    expect(mockAstro.response.headers.append).not.toHaveBeenCalled();
   });
 });

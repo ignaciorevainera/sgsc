@@ -1,3 +1,51 @@
+/* Closed mobile nav must not receive keyboard focus. */
+#mobile-menu[inert] {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Light-mode status colors darkened to meet WCAG AA on white/base surfaces. */
+[data-theme="light"] {
+  --color-success: oklch(48% 0.12 163);
+  --color-success-content: oklch(98% 0.02 163);
+  --color-warning: oklch(50% 0.12 75);
+  --color-warning-content: oklch(99% 0.02 90);
+  --color-error: oklch(48% 0.17 16);
+  --color-error-content: oklch(98% 0.02 16);
+}
+
+/*
+  Raise muted text contrast.
+  /60 on base-300 is ~4.0:1; 40–50% opacity fails WCAG AA for normal text.
+*/
+[data-theme="light"] .text-base-content\/40,
+[data-theme="light"] .text-base-content\/50,
+[data-theme="light"] .text-base-content\/60 {
+  color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+}
+
+[data-theme="light"] :is(p, span, td, th, dt, dd, div, li, label, a).opacity-40,
+[data-theme="light"] :is(p, span, td, th, dt, dd, div, li, label, a).opacity-50 {
+  opacity: 1;
+  color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+}
+
+[data-theme="dark"] .text-base-content\/40 {
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+
+[data-theme="dark"] :is(p, span, td, th, dt, dd, div, li, label, a).opacity-40 {
+  opacity: 1;
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+
+.menu .menu-title,
+.menu-title {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  opacity: 1;
+}
+
 /* Focus indicators for all interactive elements */
 a:focus-visible,
 button:focus-visible,
@@ -10,4 +58,3 @@ summary:focus-visible,
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-
