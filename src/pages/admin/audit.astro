@@ -2,7 +2,6 @@
 import { Icon } from "astro-icon/components";
 import Main from "@/layouts/Main.astro";
 import Title from "@/components/shared/Title.astro";
-import Breadcrumb from "@/components/features/ux/Breadcrumb.astro";
 import Pagination from "@/components/features/ux/Pagination.astro";
 import AuditTimeline from "@/components/admin/audit/AuditTimeline.astro";
 import type { AuditLogEntry } from "@/types/audit";
@@ -53,17 +52,9 @@ const hasActiveFilters = Boolean(
   selectedTable || selectedAction || dateFrom || dateTo,
 );
 
-const breadcrumbs = [
-  { label: "Inicio", href: "/" },
-  { label: "Admin", href: "/admin" },
-  { label: "Auditoría" },
-];
 ---
 
 <Main title="Auditoría y Registro de Cambios" contentWidth="admin">
-  <div class="mb-4">
-    <Breadcrumb pathname={Astro.url.pathname} />
-  </div>
 
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <Title

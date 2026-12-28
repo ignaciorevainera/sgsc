@@ -18,7 +18,11 @@ const { badges, nickname } = badgeData;
 const player = { nickname };
 ---
 
-<Main title={`${player.nickname} — Medallas | SGSC`}>
+<Main
+  title={`${player.nickname} — Medallas | SGSC`}
+  description={`Medallas y logros de ${player.nickname} en Solo Gente Súper Comprometida F.C.`}
+  playerNickname={player.nickname}
+>
   <Title title="Medallas" subtitle={player.nickname} />
   <BadgeGrid badges={badges} />
 </Main>

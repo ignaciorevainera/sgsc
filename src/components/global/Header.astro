@@ -44,6 +44,7 @@ const navGroups = [
     groups: [
       { href: "/badges", label: "Medallas" },
       { href: "/hall-of-fame", label: "Salón de la Fama" },
+      { href: "/awards", label: "Premios" },
     ],
   },
 ];
@@ -60,7 +61,7 @@ const isGroupActive = (group: { href: string }[]) =>
   <div class="navbar-start">
     <div class="dropdown">
       <button
-        tabindex="0"
+        id="mobile-menu-button"
         type="button"
         aria-label="Abrir menú de navegación"
         aria-expanded="false"
@@ -74,14 +75,14 @@ const isGroupActive = (group: { href: string }[]) =>
         />
       </button>
       <ul
-        tabindex="-1"
         id="mobile-menu"
+        inert
         class="menu dropdown-content bg-base-100 z-10 mt-5 max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-xl p-2 shadow-md"
       >
         {
           navGroups.map((group) => (
             <>
-              <li class="menu-title text-base-content/60 text-xs uppercase pt-4">{group.label}</li>
+              <li class="menu-title text-base-content/80 text-xs uppercase pt-4">{group.label}</li>
               {group.groups.map((link) => (
                 <li>
                   <a
@@ -153,7 +154,7 @@ const isGroupActive = (group: { href: string }[]) =>
             role="menu"
             aria-label="Opciones de administrador"
           >
-            <li class="text-base-content/60 px-3 py-1 text-xs font-semibold uppercase">
+            <li class="text-base-content/80 px-3 py-1 text-xs font-semibold uppercase">
               Administrador
             </li>
 
@@ -320,6 +321,83 @@ const isGroupActive = (group: { href: string }[]) =>
         });
       });
     });
+
+    setupMobileMenu();
+  }
+
+  function setupMobileMenu() {
+    const dropdown = document.querySelector<HTMLElement>("#site-header .dropdown");
+    const button = document.getElementById("mobile-menu-button");
+    const menu = document.getElementById("mobile-menu");
+    if (!dropdown || !button || !menu || button.dataset.bound === "true") return;
+
+    button.dataset.bound = "true";
+
+    const setOpen = (open: boolean) => {
+      dropdown.classList.toggle("dropdown-open", open);
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      button.setAttribute(
+        "aria-label",
+        open ? "Cerrar menú de navegación" : "Abrir menú de navegación"
+      );
+      if (open) {
+        menu.removeAttribute("inert");
+      } else {
+        menu.setAttribute("inert", "");
+      }
+    };
+
+    setOpen(false);
+
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      const open = button.getAttribute("aria-expanded") !== "true";
+      setOpen(open);
+      if (open) {
+        const firstLink = menu.querySelector<HTMLElement>("a");
+        firstLink?.focus();
+      }
+    });
+
+    if (!(window as unknown as { __sgscMobileMenuDocBound?: boolean }).__sgscMobileMenuDocBound) {
+      (window as unknown as { __sgscMobileMenuDocBound?: boolean }).__sgscMobileMenuDocBound = true;
+
+      document.addEventListener("keydown", (event) => {
+        const currentButton = document.getElementById("mobile-menu-button");
+        const currentMenu = document.getElementById("mobile-menu");
+        const currentDropdown = document.querySelector<HTMLElement>("#site-header .dropdown");
+        if (
+          event.key === "Escape" &&
+          currentButton?.getAttribute("aria-expanded") === "true" &&
+          currentMenu &&
+          currentDropdown
+        ) {
+          currentDropdown.classList.remove("dropdown-open");
+          currentButton.setAttribute("aria-expanded", "false");
+          currentButton.setAttribute("aria-label", "Abrir menú de navegación");
+          currentMenu.setAttribute("inert", "");
+          currentButton.focus();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        const currentButton = document.getElementById("mobile-menu-button");
+        const currentMenu = document.getElementById("mobile-menu");
+        const currentDropdown = document.querySelector<HTMLElement>("#site-header .dropdown");
+        const target = event.target as Node;
+        if (
+          currentButton?.getAttribute("aria-expanded") === "true" &&
+          currentDropdown &&
+          currentMenu &&
+          !currentDropdown.contains(target)
+        ) {
+          currentDropdown.classList.remove("dropdown-open");
+          currentButton.setAttribute("aria-expanded", "false");
+          currentButton.setAttribute("aria-label", "Abrir menú de navegación");
+          currentMenu.setAttribute("inert", "");
+        }
+      });
+    }
   }
 
   document.addEventListener("astro:page-load", setupHeader);

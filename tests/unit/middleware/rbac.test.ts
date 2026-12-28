@@ -29,7 +29,9 @@ describe("Middleware RBAC Protection (SEC-03)", () => {
     const { onRequest } = await import("../../../src/middleware");
     const mockContext: any = {
       url: new URL("https://sgsc.club/admin/matches"),
-      request: new Request("https://sgsc.club/admin/matches"),
+      request: new Request("https://sgsc.club/admin/matches", {
+        headers: { cookie: "sb-access-token=test" },
+      }),
       locals: {},
       redirect: vi.fn((path) => new Response(null, { status: 302, headers: { Location: path } })),
     };
@@ -64,7 +66,9 @@ describe("Middleware RBAC Protection (SEC-03)", () => {
     const { onRequest } = await import("../../../src/middleware");
     const mockContext: any = {
       url: new URL("https://sgsc.club/admin/players"),
-      request: new Request("https://sgsc.club/admin/players"),
+      request: new Request("https://sgsc.club/admin/players", {
+        headers: { cookie: "sb-access-token=test" },
+      }),
       locals: {},
       redirect: vi.fn((path) => new Response(null, { status: 302, headers: { Location: path } })),
     };
@@ -93,7 +97,9 @@ describe("Middleware RBAC Protection (SEC-03)", () => {
     const { onRequest } = await import("../../../src/middleware");
     const mockContext: any = {
       url: new URL("https://sgsc.club/admin"),
-      request: new Request("https://sgsc.club/admin"),
+      request: new Request("https://sgsc.club/admin", {
+        headers: { cookie: "sb-access-token=test" },
+      }),
       locals: {},
       redirect: vi.fn(),
     };

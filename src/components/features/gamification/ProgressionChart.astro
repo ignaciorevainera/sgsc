@@ -37,32 +37,32 @@ const values = data.map((d) => d.points);
 )}
 
 <script>
-  import {
-    Chart,
-    LineController,
-    LineElement,
-    PointElement,
-    LinearScale,
-    CategoryScale,
-    Tooltip,
-    Filler,
-  } from "chart.js";
-  import type { ChartConfiguration } from "chart.js";
+  import type { Chart as ChartInstance, ChartConfiguration } from "chart.js";
+  type ChartConstructor = typeof import("chart.js").Chart;
   import { getChartTheme, onThemeChange, withAlpha, CHART_FONT } from "@/lib/ux/chartTheme";
 
-  Chart.register(
-    LineController,
-    LineElement,
-    PointElement,
-    LinearScale,
-    CategoryScale,
-    Tooltip,
-    Filler,
-  );
+  let chartLibPromise: Promise<typeof import("chart.js")> | null = null;
 
-  Chart.defaults.font.family = CHART_FONT;
+  async function loadChartLib() {
+    if (!chartLibPromise) {
+      chartLibPromise = import("chart.js").then((chartJs) => {
+        chartJs.Chart.register(
+          chartJs.LineController,
+          chartJs.LineElement,
+          chartJs.PointElement,
+          chartJs.LinearScale,
+          chartJs.CategoryScale,
+          chartJs.Tooltip,
+          chartJs.Filler,
+        );
+        chartJs.Chart.defaults.font.family = CHART_FONT;
+        return chartJs;
+      });
+    }
+    return chartLibPromise;
+  }
 
-  const buildChart = (canvas: HTMLCanvasElement): Chart | null => {
+  const buildChart = (ChartCtor: ChartConstructor, canvas: HTMLCanvasElement): ChartInstance | null => {
     const labels = JSON.parse(canvas.dataset.labels ?? "[]");
     const values = JSON.parse(canvas.dataset.values ?? "[]");
     const fullDates = JSON.parse(canvas.dataset.dates ?? "[]");
@@ -110,31 +110,54 @@ const values = data.map((d) => d.points);
         },
       },
     };
-    return new Chart(canvas, config);
+    return new ChartCtor(canvas, config);
   };
 
-  const charts = new Map<HTMLCanvasElement, Chart>();
+  const charts = new Map<HTMLCanvasElement, ChartInstance>();
 
-  function setupProgressionCharts() {
+  async function mountProgressionCharts() {
+    const { Chart } = await loadChartLib();
     charts.forEach((chart) => chart.destroy());
     charts.clear();
     document.querySelectorAll<HTMLElement>("[id^='progression-']").forEach((container) => {
       const canvas = container.querySelector<HTMLCanvasElement>("canvas");
       if (!canvas || charts.has(canvas)) return;
-      const chart = buildChart(canvas);
+      const chart = buildChart(Chart, canvas);
       if (chart) charts.set(canvas, chart);
     });
+  }
+
+  function setupProgressionCharts() {
+    const containers = document.querySelectorAll<HTMLElement>("[id^='progression-']");
+    if (containers.length === 0) return;
+
+    if (!("IntersectionObserver" in window)) {
+      void mountProgressionCharts();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void mountProgressionCharts();
+      },
+      { rootMargin: "240px" },
+    );
+    containers.forEach((container) => observer.observe(container));
   }
 
   document.addEventListener("astro:page-load", setupProgressionCharts);
 
   onThemeChange(() => {
-    charts.forEach((chart, canvas) => {
-      const rebuilt = buildChart(canvas);
-      if (rebuilt) {
-        chart.destroy();
-        charts.set(canvas, rebuilt);
-      }
+    void loadChartLib().then(({ Chart }) => {
+      charts.forEach((chart, canvas) => {
+        const rebuilt = buildChart(Chart, canvas);
+        if (rebuilt) {
+          chart.destroy();
+          charts.set(canvas, rebuilt);
+        }
+      });
     });
   });
 </script>

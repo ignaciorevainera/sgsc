@@ -10,4 +10,14 @@ describe("accessibility.css (UX-01)", () => {
     expect(css).not.toContain("--p");
     expect(css).toContain("var(--color-primary)");
   });
+
+  it("hides the closed mobile menu from keyboard focus and raises light-mode contrast", () => {
+    const cssPath = path.resolve(process.cwd(), "src/styles/accessibility.css");
+    const css = fs.readFileSync(cssPath, "utf-8");
+
+    expect(css).toContain("#mobile-menu[inert]");
+    expect(css).toContain("--color-success");
+    expect(css).toContain("--color-warning");
+    expect(css).toContain("text-base-content\\/60");
+  });
 });

@@ -11,6 +11,16 @@ import SearchCommandPalette from "@/components/features/ux/SearchCommandPalette.
 import SkipLink from "@/components/features/ux/SkipLink.astro";
 import KeyboardShortcutsModal from "@/components/features/ux/KeyboardShortcutsModal.astro";
 import SvgSprites from "@/components/ui/SvgSprites.astro";
+import Breadcrumb from "@/components/features/ux/Breadcrumb.astro";
+import { serializeJsonLd } from "@/lib/utils/security";
+import { buildHomeJsonLd } from "@/lib/jsonld";
+import {
+  DEFAULT_OG_IMAGE,
+  canonicalUrl,
+  getPageDescription,
+  normalizePathname,
+  shouldNoIndex,
+} from "@/lib/seo";
 import "@styles/accessibility.css";
 import "@styles/print.css";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
@@ -24,25 +34,45 @@ interface Props {
   toastType?: "success" | "error" | "warning" | "info";
   toastMessage?: string;
   heroImage?: { avif: string; webp: string; srcsetAvif?: string };
+  robots?: string;
+  breadcrumbs?: boolean;
+  playerNickname?: string;
+  canonical?: boolean;
 }
 
+const pathname = normalizePathname(Astro.url.pathname);
 const {
   title,
-  description = "Resultados, estadísticas y ranking del grupo Solo Gente Súper Comprometida.",
-  image = "/images/og-default.jpg",
+  description = getPageDescription(pathname),
+  image = DEFAULT_OG_IMAGE,
   type = "website",
   contentWidth = "public",
   toastType,
   toastMessage,
   heroImage,
+  robots,
+  breadcrumbs,
+  playerNickname,
+  canonical = true,
 } = Astro.props;
 
-// Generamos URLs absolutas (necesarias para WhatsApp/FB)
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  Astro.site || Astro.url.origin
+const canonicalURL = canonicalUrl(
+  pathname,
+  Astro.site,
+  Astro.url.origin
 );
-const socialImageURL = new URL(image, Astro.url.origin); // Resuelve la imagen relativa a absoluta
+const socialImageURL = new URL(image, Astro.site || Astro.url.origin);
+const robotsContent =
+  robots ?? (shouldNoIndex(pathname) ? "noindex, nofollow" : undefined);
+const showBreadcrumbs =
+  breadcrumbs ??
+  (pathname !== "/" &&
+    !title.toLowerCase().includes("página no encontrada") &&
+    !title.toLowerCase().includes("error interno"));
+const isHome = pathname === "/";
+const homeJsonLd = isHome
+  ? serializeJsonLd(buildHomeJsonLd(String(Astro.site || Astro.url.origin)))
+  : null;
 const mainWidthClass =
   contentWidth === "admin" ? "max-w-[80ch] lg:max-w-7xl" : "max-w-[80ch]";
 ---
@@ -61,7 +91,11 @@ const mainWidthClass =
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    {robotsContent && <meta name="robots" content={robotsContent} />}
+    {canonical && <link rel="canonical" href={canonicalURL} />}
+    {homeJsonLd && (
+      <script is:inline type="application/ld+json" set:html={homeJsonLd} />
+    )}
     <link
       rel="preload"
       href={soraWoff2}
@@ -75,7 +109,7 @@ const mainWidthClass =
         as="image"
         href={heroImage.avif}
         imagesrcset={heroImage.srcsetAvif}
-        imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 95vw, 1000px"
+        imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 1000px"
         type="image/avif"
         fetchpriority="high"
       />
@@ -98,6 +132,8 @@ const mainWidthClass =
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`Imagen previa de ${title}`} />
     <meta property="og:site_name" content="SGSC" />
     <meta property="og:locale" content="es_AR" />
@@ -131,6 +167,9 @@ const mainWidthClass =
       transition:animate="fade"
       class={`mx-auto flex w-full ${mainWidthClass} flex-1 flex-col px-4 py-8 sm:py-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
     >
+      {showBreadcrumbs && (
+        <Breadcrumb pathname={pathname} playerNickname={playerNickname} />
+      )}
       <slot />
     </main>
     <ToastContainer toastType={toastType} toastMessage={toastMessage} />

@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import { serializeJsonLd } from "@/lib/utils/security";
+import { buildBreadcrumbJsonLd } from "@/lib/jsonld";
 import { buildBreadcrumbs } from "@/lib/ux/breadcrumbs";
 
 interface Props {
@@ -9,6 +11,8 @@ interface Props {
 
 const { pathname, playerNickname } = Astro.props;
 const items = buildBreadcrumbs(pathname, playerNickname);
+const siteUrl = Astro.site?.toString() ?? Astro.url.origin;
+const jsonLd = buildBreadcrumbJsonLd(items, pathname, siteUrl);
 ---
 
 <nav class="breadcrumbs mb-4 text-sm" aria-label="Migas de pan">
@@ -18,14 +22,14 @@ const items = buildBreadcrumbs(pathname, playerNickname);
         item.href ? (
           <li>
             <a href={item.href} class="inline-flex items-center gap-1.5">
-              {item.icon && <Icon name={item.icon} size={14} class="opacity-60" aria-hidden="true" />}
+              {item.icon && <Icon name={item.icon} size={14} class="opacity-70" aria-hidden="true" />}
               {item.label}
             </a>
           </li>
         ) : (
           <li>
             <span class="inline-flex items-center gap-1.5">
-              {item.icon && <Icon name={item.icon} size={14} class="opacity-60" aria-hidden="true" />}
+              {item.icon && <Icon name={item.icon} size={14} class="opacity-70" aria-hidden="true" />}
               {item.label}
             </span>
           </li>
@@ -34,3 +38,4 @@ const items = buildBreadcrumbs(pathname, playerNickname);
     }
   </ul>
 </nav>
+<script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />

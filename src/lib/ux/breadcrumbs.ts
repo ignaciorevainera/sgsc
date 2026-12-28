@@ -15,7 +15,14 @@ const routeLabels: Record<string, string> = {
   fields: "Sedes",
   badges: "Medallas",
   "hall-of-fame": "Salón de la Fama",
+  calendar: "Calendario",
+  awards: "Premios",
+  login: "Acceso Admin",
   admin: "Admin",
+  search: "Buscar",
+  audit: "Auditoría",
+  create: "Crear",
+  edit: "Editar",
 };
 
 const routeIcons: Record<string, string> = {
@@ -29,6 +36,9 @@ const routeIcons: Record<string, string> = {
   fields: "material-symbols:stadium",
   badges: "material-symbols:military-tech",
   "hall-of-fame": "material-symbols:workspace-premium",
+  calendar: "material-symbols:calendar-month",
+  awards: "material-symbols:emoji-events",
+  login: "material-symbols:lock-person",
   admin: "material-symbols:shield-person",
 };
 
@@ -42,9 +52,25 @@ export function buildBreadcrumbs(pathname: string, playerNickname?: string): Bre
 
   if (segments.length === 0) return crumbs;
 
-  if (segments[0] === "players" && segments.length === 2) {
+  if (segments[0] === "players" && segments.length >= 2) {
     crumbs.push({ label: "Jugadores", href: "/players", icon: routeIcons.players });
+    const playerHref = `/players/${segments[1]}`;
+    if (segments[2] === "badges") {
+      crumbs.push({
+        label: playerNickname || segments[1],
+        href: playerHref,
+        icon: playerIcon,
+      });
+      crumbs.push({ label: "Medallas", icon: routeIcons.badges });
+      return crumbs;
+    }
     crumbs.push({ label: playerNickname || segments[1], icon: playerIcon });
+    return crumbs;
+  }
+
+  if (segments[0] === "badges" && segments[1] === "search") {
+    crumbs.push({ label: "Medallas", href: "/badges", icon: routeIcons.badges });
+    crumbs.push({ label: "Buscar", icon: routeIcons.badges });
     return crumbs;
   }
 
